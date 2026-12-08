@@ -4,14 +4,14 @@
 .DESCRIPTION
     Installs and configures the unified Microsoft Office Live MCP suite (Excel, Word, PowerPoint,
     with extensible architecture for Outlook and Teams). Builds isolated local runtimes (Node native
-    binary + Python 3.12 uv virtual environments), merges cleanly into Antigravity / Claude / Cursor
-    MCP configuration, and verifies all 259 native COM tools via JSON-RPC 2.0 handshake.
+    binary + Python 3.12 uv virtual environments), auto-detects installed AI coding agents
+    (Antigravity, Claude Code, Claude Desktop, OpenAI Codex, Cursor, Windsurf, VS Code Copilot,
+    Gemini CLI, Qwen Code, Kiro, Cline, Roo Code, opencode, jcode, omp, pi), and verifies all 259 tools.
 #>
 param(
     [string]$Author = $env:USERNAME,
     [string]$Initials = "",
-    [ValidateSet("antigravity", "claude", "cursor", "all")]
-    [string]$Client = "antigravity",
+    [string]$Client = "auto",
     [ValidateSet("stdio", "http")]
     [string]$Transport = "stdio",
     [switch]$SkipVerify
@@ -19,17 +19,10 @@ param(
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = $PSScriptRoot
+. (Join-Path $RepoRoot "scripts\lib\Clients.ps1")
 
 if ([string]::IsNullOrWhiteSpace($Initials)) {
-    $words = ($Author -split '\s+') | Where-Object { $_ -match '[A-Za-z]' }
-    if ($words.Count -ge 2) {
-        $Initials = (($words | ForEach-Object { ($_ -replace '[^A-Za-z]', '').Substring(0, 1) }) -join '').ToUpper()
-    } else {
-        $clean = ($Author -replace '[^A-Za-z]', '').ToUpper()
-        if ($clean.Length -ge 2) { $Initials = $clean.Substring(0, 2) }
-        elseif ($clean.Length -eq 1) { $Initials = $clean }
-        else { $Initials = "AI" }
-    }
+    $Initials = Get-AuthorInitials $Author
 }
 
 Write-Host "==================================================================" -ForegroundColor Cyan
@@ -98,6 +91,5 @@ if (-not $SkipVerify -and $Transport -eq "stdio") {
 
 Write-Host "`n==================================================================" -ForegroundColor Green
 Write-Host " INSTALASI microsoft-office-mcp SELESAI 100%!" -ForegroundColor Green
-Write-Host " Silakan buka Antigravity -> Additional Options (...) -> MCP Servers -> Refresh" -ForegroundColor Green
-Write-Host " (atau restart aplikasi AI client Anda)." -ForegroundColor Green
+Write-Host " Silakan reload MCP Servers / restart aplikasi AI coding agent Anda." -ForegroundColor Green
 Write-Host "==================================================================" -ForegroundColor Green
