@@ -1,0 +1,28 @@
+MIT License
+
+Copyright (c) 2026 Fattah Pradipta Kumara
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+Third-Party & Upstream Attributions (MIT Licensed):
+- Excel COM engine: @sbroenne/mcp-server-excel by Stefan Broenner (https://github.com/sbroenne/mcp-server-excel)
+- Word COM server base: word-mcp-live by Yüce Karapazar & GongRzhe (https://github.com/ykarapazar/word-mcp-live)
+- PowerPoint COM server base: pptx-mcp-live by Yüce Karapazar & GongRzhe (https://github.com/ykarapazar/pptx-mcp-live),
+  extended by Fattah Pradipta Kumara with `tools/live_builder_tools.py` (12 native editable Windows COM slide-building tools).

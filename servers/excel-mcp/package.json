@@ -1,0 +1,11 @@
+{
+  "name": "microsoft-office-mcp-excel-runner",
+  "version": "1.0.0",
+  "private": true,
+  "author": "Fattah Pradipta Kumara",
+  "license": "MIT",
+  "description": "Local native binary runner for @sbroenne/mcp-server-excel in microsoft-office-mcp",
+  "dependencies": {
+    "@sbroenne/mcp-server-excel": "^2.6.13"
+  }
+}

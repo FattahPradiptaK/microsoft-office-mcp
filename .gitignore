@@ -1,0 +1,35 @@
+# Virtual environments & dependencies
+.venv/
+venv/
+ENV/
+node_modules/
+package-lock.json
+
+# Python build & bytecode caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Local runtime, logs, & agent checkpoints
+.agent-state/
+*.log
+.env
+.env.local
+
+# Temporary / test Office documents & screenshots
+*.pptx
+*.docx
+*.xlsx
+*.xlsm
+!servers/**/templates/*.pptx
+!servers/**/templates/*.docx
+*.tmp
+~$*
+
+# OS files
+.DS_Store
+Thumbs.db

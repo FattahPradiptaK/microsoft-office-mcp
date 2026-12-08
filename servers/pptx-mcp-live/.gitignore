@@ -1,0 +1,18 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+*.bak
+test/
+.DS_Store
+CLAUDE.md
+
+# Local MCP config (contains user-specific paths)
+mcp-config.json
+mcp_config_sample.json
