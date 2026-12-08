@@ -21,16 +21,26 @@
   <img src="https://img.shields.io/badge/Teams-6_Tools-6264A7?style=flat-square&logo=microsoftteams&logoColor=white" alt="Teams">
 </p>
 <p>
+  <a href="https://github.com/FattahPradiptaK/microsoft-office-mcp/releases"><img src="https://img.shields.io/github/v/release/FattahPradiptaK/microsoft-office-mcp?style=flat-square&color=0B5EA8" alt="Release"></a>
   <img src="https://img.shields.io/badge/AI_Agents-17_Supported-7C3AED?style=flat-square" alt="17 agents">
   <img src="https://img.shields.io/badge/Platform-Windows_10_%2F_11-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows">
   <img src="https://img.shields.io/badge/License-MIT-F59E0B?style=flat-square" alt="MIT">
   <img src="https://img.shields.io/badge/Author-Fattah_Pradipta_Kumara-0D2B4E?style=flat-square" alt="Author">
 </p>
 
+<p>
+  <a href="#install"><strong>⚡ Install</strong></a> ·
+  <a href="#agents"><strong>🤖 Per-agent guide</strong></a> ·
+  <a href="#try-it"><strong>💬 Try it</strong></a> ·
+  <a href="#troubleshooting"><strong>🩺 Troubleshooting</strong></a> ·
+  <a href="./CHANGELOG.md"><strong>📝 Changelog</strong></a>
+</p>
+
 </div>
 
 ---
 
+<a id="why"></a>
 ## ✨ Why this project?
 
 Many Office MCP servers edit **closed files on disk** — which collides with SharePoint sync and file locks — or paste **flat screenshots** into slides. `microsoft-office-mcp` attaches to your **running Office desktop apps** through Windows COM:
@@ -50,6 +60,7 @@ Many Office MCP servers edit **closed files on disk** — which collides with Sh
 
 ---
 
+<a id="modules"></a>
 ## 🧩 Modules
 
 | Module | App | Tools | Highlights |
@@ -64,6 +75,25 @@ Per-module docs: [`servers/outlook-mcp-live`](./servers/outlook-mcp-live/README.
 
 ---
 
+<a id="try-it"></a>
+## 💬 Try it — example prompts
+
+After installing, ask your agent things like:
+
+| App | Example prompt |
+| :--- | :--- |
+| 📗 Excel | *"Read the active sheet and explain how the total in C42 is calculated."* · *"Find the #REF! errors in the open workbook and trace their source."* |
+| 📘 Word | *"With Track Changes on, tighten the executive summary of the open document."* · *"List all comments and suggest replies."* |
+| 📙 PowerPoint | *"Inspect the style of slide 3, then add a summary slide after it using native shapes in the same style."* |
+| 📬 Outlook | *"Summarise my unread emails from today and draft (don't send) a reply to the first one."* · *"What's on my calendar this week?"* |
+| 💬 Teams | *"Am I in a meeting right now? Which one?"* · *"Open a Teams chat with `name@company.com` pre-filled with this summary."* |
+| 🔗 Cross-app | *"Take the totals from the open Excel sheet, build a native chart in the open deck, and draft an Outlook email about it."* |
+
+> Tip: ask the agent to call `ppt_live_get_shape_details` before building slides so new content matches your template.
+
+---
+
+<a id="architecture"></a>
 ## 🏗️ Architecture
 
 ```mermaid
@@ -93,6 +123,7 @@ flowchart LR
 
 ---
 
+<a id="install"></a>
 ## ⚡ Install (Windows 10 / 11)
 
 > **Prerequisites:** Windows 10/11 and desktop Office (2016+ / Microsoft 365). `install.ps1` installs `Node.js` and `uv` if missing and needs internet access.
@@ -103,7 +134,7 @@ cd C:\GitHub\microsoft-office-mcp
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-The installer builds the runtimes, registers all five servers in every detected agent (safe merge, `.bak-msoffice-mcp` backups), then runs a JSON-RPC handshake against each server and reports the total tool count.
+The installer builds the runtimes, registers all five servers in every detected agent (safe merge, `.bak-msoffice-mcp` backups), then runs a JSON-RPC handshake against each server and reports the total tool count (expected: **273**).
 
 ### Options
 
@@ -118,8 +149,19 @@ The installer builds the runtimes, registers all five servers in every detected 
 
 Supported client keys: `antigravity`, `claude-code`, `claude-desktop`, `codex`, `cursor`, `windsurf`, `vscode`, `copilot-cli`, `gemini-cli`, `qwen-code`, `kiro`, `cline`, `roo-code`, `opencode`, `jcode`, `omp`, `pi`.
 
+> Want only some apps? Delete the unwanted `*-live` entries from your agent's MCP config (the installer registers all five).
+
+### Update
+
+```powershell
+cd C:\GitHub\microsoft-office-mcp
+git pull
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
 ---
 
+<a id="agents"></a>
 ## 🤖 Step-by-step per agent
 
 Click an agent to expand. After installing, **reload the agent's MCP list or restart it**.
@@ -227,6 +269,7 @@ Click an agent to expand. After installing, **reload the agent's MCP list or res
 
 ---
 
+<a id="http-bridge"></a>
 ## 🛡️ HTTP bridge (fallback)
 
 If an agent runs its MCP host in a session that cannot see your open Office windows, run the servers in your interactive session and connect over Streamable HTTP:
@@ -239,19 +282,52 @@ If an agent runs its MCP host in a session that cannot see your open Office wind
 .\scripts\switch-transport.ps1 -Mode stdio -Client auto
 ```
 
-All ports bind to `127.0.0.1` only.
+All ports bind to `127.0.0.1` only. (Claude Desktop and jcode support `stdio` only and are skipped in HTTP mode.)
 
 ---
 
+<a id="troubleshooting"></a>
+## 🩺 Troubleshooting
+
+| Symptom | Likely cause | Fix |
+| :--- | :--- | :--- |
+| Agent doesn't list the servers | Config not reloaded | Refresh/restart the agent; run `.\scripts\print-config.ps1 -Client <name>` to compare with the real file |
+| Can't see open documents / "operation unavailable" | MCP host runs in an isolated desktop session, or Office and the agent run at different privilege levels (one elevated, one not) | Use the [HTTP bridge](#http-bridge); run both Office and the agent non-elevated |
+| Outlook tools fail or return nothing | You're on **New Outlook** (`olk.exe`) | Switch to Classic Outlook (toggle off "New Outlook") |
+| Calendar looks empty | Window too narrow or wrong calendar | Increase `days_back` / `days_ahead`; check the default calendar of the signed-in profile |
+| Office call hangs | A modal dialog is open or Excel is in cell-edit mode | Close the dialog / press Esc, then retry |
+| `install.ps1` blocked | PowerShell execution policy | Run it as shown (`-ExecutionPolicy Bypass`); corporate AppLocker/AV may need IT approval for the local `.exe` files |
+| Config merge error mentioning JSON | The agent's config contains comments (JSONC) | Use `print-config.ps1` and paste the entries manually |
+| `pptx-live` crashes on start (`mcp.server.fastmcp`) | MCP SDK 2.x installed | Re-run `install.ps1` (it pins `mcp<2`) |
+| Teams message not sent | By design | `teams_open_chat` only pre-fills; press **Enter** in Teams (or use a webhook) |
+| `teams_read_local_cache` returns little | Cache is best-effort; classic Teams not supported | Teams v2 only; try a more specific `query` |
+
+Still stuck? Run `.\servers\word-mcp-live\.venv\Scripts\python.exe .\scripts\verify_all.py` and open an issue with its output.
+
+---
+
+<a id="faq"></a>
+## ❓ FAQ
+
+- **Does it work on macOS / Linux?** No — it relies on Windows COM.
+- **Is it safe with SharePoint co-authoring?** Edits go through the open Office window with AutoSave, so they sync like manual edits. Review AI changes as you would a colleague's, and keep version history on.
+- **Does this project send my data anywhere?** The servers run locally and upload nothing. Note that the AI agent you use sends the content it reads to its own model provider, under that provider's policy.
+- **Do I need Azure / admin approval?** No for the shipped tools. A Graph-based mode (for New Outlook / full Teams chat) would require tenant consent and is on the roadmap.
+- **Can it send my emails automatically?** No. Drafts open for your review.
+
+---
+
+<a id="security"></a>
 ## 🔐 Security & privacy
 
-- Servers run **locally** and talk only to your open desktop apps; nothing is uploaded by this project.
-- Outlook drafts and replies are **never sent automatically**; Teams chat deep-links never auto-send.
+- Servers run **locally** and talk only to your open desktop apps.
+- Outlook drafts/replies are **never sent automatically**; Teams chat deep-links never auto-send.
 - Giving an agent COM control of Office is powerful: review changes, keep AutoSave/version history on, and be careful with untrusted prompts and documents.
 - Installer config merges create `*.bak-msoffice-mcp` backups next to each edited file.
 
 ---
 
+<a id="verify"></a>
 ## 🧪 Verify
 
 ```powershell
@@ -262,6 +338,7 @@ Runs `initialize → tools/list` against all five servers and prints the total t
 
 ---
 
+<a id="roadmap"></a>
 ## 🗺️ Roadmap
 
 - [x] Excel, Word, PowerPoint live servers with the native PowerPoint builder
@@ -269,6 +346,13 @@ Runs `initialize → tools/list` against all five servers and prints the total t
 - [x] 17-agent auto-installer, bilingual docs
 - [ ] Optional Microsoft Graph mode for New Outlook / full Teams chat (requires tenant consent)
 - [ ] Cross-app workflows (e.g. Excel range → PowerPoint chart → Outlook draft)
+
+---
+
+<a id="contributing"></a>
+## 🤝 Contributing
+
+Issues and pull requests are welcome. Before opening a PR, run `scripts/verify_all.py` and make sure no personal paths or private document names are included. See the [Changelog](./CHANGELOG.md) for release history.
 
 ---
 

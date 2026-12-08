@@ -21,16 +21,26 @@
   <img src="https://img.shields.io/badge/Teams-6_Tools-6264A7?style=flat-square&logo=microsoftteams&logoColor=white" alt="Teams">
 </p>
 <p>
+  <a href="https://github.com/FattahPradiptaK/microsoft-office-mcp/releases"><img src="https://img.shields.io/github/v/release/FattahPradiptaK/microsoft-office-mcp?style=flat-square&color=0B5EA8" alt="Release"></a>
   <img src="https://img.shields.io/badge/AI_Agent-17_Didukung-7C3AED?style=flat-square" alt="17 agent">
   <img src="https://img.shields.io/badge/Platform-Windows_10_%2F_11-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows">
   <img src="https://img.shields.io/badge/Lisensi-MIT-F59E0B?style=flat-square" alt="MIT">
   <img src="https://img.shields.io/badge/Pembuat-Fattah_Pradipta_Kumara-0D2B4E?style=flat-square" alt="Author">
 </p>
 
+<p>
+  <a href="#install"><strong>⚡ Instalasi</strong></a> ·
+  <a href="#agents"><strong>🤖 Panduan per agent</strong></a> ·
+  <a href="#try-it"><strong>💬 Contoh prompt</strong></a> ·
+  <a href="#troubleshooting"><strong>🩺 Troubleshooting</strong></a> ·
+  <a href="./CHANGELOG.md"><strong>📝 Changelog</strong></a>
+</p>
+
 </div>
 
 ---
 
+<a id="why"></a>
 ## ✨ Mengapa proyek ini?
 
 Banyak MCP Office hanya mengedit **file tertutup di disk** — yang bentrok dengan sinkronisasi SharePoint dan *file lock* — atau menempelkan **screenshot statis** ke slide. `microsoft-office-mcp` terhubung ke **aplikasi Office desktop yang sedang berjalan** lewat Windows COM:
@@ -50,6 +60,7 @@ Banyak MCP Office hanya mengedit **file tertutup di disk** — yang bentrok deng
 
 ---
 
+<a id="modules"></a>
 ## 🧩 Modul
 
 | Modul | Aplikasi | Tools | Unggulan |
@@ -64,6 +75,25 @@ Dokumentasi per modul: [`servers/outlook-mcp-live`](./servers/outlook-mcp-live/R
 
 ---
 
+<a id="try-it"></a>
+## 💬 Contoh prompt untuk dicoba
+
+Setelah terpasang, coba minta agent Anda:
+
+| Aplikasi | Contoh prompt |
+| :--- | :--- |
+| 📗 Excel | *"Baca sheet aktif dan jelaskan bagaimana total di C42 dihitung."* · *"Cari error #REF! di workbook terbuka dan lacak sumbernya."* |
+| 📘 Word | *"Dengan Track Changes aktif, rapikan ringkasan eksekutif dokumen yang terbuka."* · *"Daftar semua komentar dan usulkan balasannya."* |
+| 📙 PowerPoint | *"Periksa gaya slide 3, lalu tambahkan slide ringkasan setelahnya memakai shape asli dengan gaya yang sama."* |
+| 📬 Outlook | *"Ringkas email belum terbaca hari ini dan buatkan draf balasan (jangan kirim) untuk yang pertama."* · *"Apa jadwal kalender saya minggu ini?"* |
+| 💬 Teams | *"Apakah saya sedang ikut rapat sekarang? Rapat apa?"* · *"Buka chat Teams ke `nama@kantor.com` dengan draf ringkasan ini."* |
+| 🔗 Lintas aplikasi | *"Ambil total dari sheet Excel terbuka, buat grafik asli di slide PowerPoint terbuka, dan buat draf email Outlook-nya."* |
+
+> Tips: minta agent memanggil `ppt_live_get_shape_details` sebelum membuat slide baru agar hasilnya mengikuti template Anda.
+
+---
+
+<a id="architecture"></a>
 ## 🏗️ Arsitektur
 
 ```mermaid
@@ -93,6 +123,7 @@ flowchart LR
 
 ---
 
+<a id="install"></a>
 ## ⚡ Instalasi (Windows 10 / 11)
 
 > **Prasyarat:** Windows 10/11 dan Office desktop (2016+ / Microsoft 365). `install.ps1` memasang `Node.js` dan `uv` bila belum ada dan membutuhkan akses internet.
@@ -103,7 +134,7 @@ cd C:\GitHub\microsoft-office-mcp
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-Installer membangun *runtime*, mendaftarkan kelima server ke setiap agent yang terdeteksi (*safe merge*, cadangan `.bak-msoffice-mcp`), lalu menjalankan *handshake* JSON-RPC ke tiap server dan melaporkan total tool.
+Installer membangun *runtime*, mendaftarkan kelima server ke setiap agent yang terdeteksi (*safe merge*, cadangan `.bak-msoffice-mcp`), lalu menjalankan *handshake* JSON-RPC ke tiap server dan melaporkan total tool (harapan: **273**).
 
 ### Opsi
 
@@ -118,8 +149,19 @@ Installer membangun *runtime*, mendaftarkan kelima server ke setiap agent yang t
 
 Kunci client: `antigravity`, `claude-code`, `claude-desktop`, `codex`, `cursor`, `windsurf`, `vscode`, `copilot-cli`, `gemini-cli`, `qwen-code`, `kiro`, `cline`, `roo-code`, `opencode`, `jcode`, `omp`, `pi`.
 
+> Hanya ingin beberapa aplikasi? Hapus entri `*-live` yang tidak diinginkan dari konfigurasi MCP agent Anda.
+
+### Pembaruan (Update)
+
+```powershell
+cd C:\GitHub\microsoft-office-mcp
+git pull
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
 ---
 
+<a id="agents"></a>
 ## 🤖 Panduan per agent
 
 Klik nama agent untuk membuka. Setelah instalasi, **muat ulang daftar MCP agent atau restart agent**.
@@ -227,6 +269,7 @@ Klik nama agent untuk membuka. Setelah instalasi, **muat ulang daftar MCP agent 
 
 ---
 
+<a id="http-bridge"></a>
 ## 🛡️ Jembatan HTTP (cadangan)
 
 Jika sebuah agent menjalankan MCP host di sesi yang tidak bisa melihat jendela Office Anda, jalankan server di sesi interaktif Anda dan sambungkan lewat Streamable HTTP:
@@ -239,19 +282,52 @@ Jika sebuah agent menjalankan MCP host di sesi yang tidak bisa melihat jendela O
 .\scripts\switch-transport.ps1 -Mode stdio -Client auto
 ```
 
-Semua port hanya terikat ke `127.0.0.1`.
+Semua port hanya terikat ke `127.0.0.1`. (Claude Desktop dan jcode hanya mendukung `stdio` dan otomatis dilewati di mode HTTP.)
 
 ---
 
+<a id="troubleshooting"></a>
+## 🩺 Troubleshooting
+
+| Gejala | Kemungkinan penyebab | Solusi |
+| :--- | :--- | :--- |
+| Agent tidak menampilkan server | Konfigurasi belum dimuat ulang | Refresh/restart agent; jalankan `.\scripts\print-config.ps1 -Client <nama>` untuk membandingkan |
+| Tidak bisa melihat dokumen terbuka / "operation unavailable" | MCP host berjalan di sesi terisolasi, atau Office dan agent berjalan di level hak akses berbeda | Pakai [jembatan HTTP](#http-bridge); jalankan Office dan agent sama-sama tanpa *Run as Administrator* |
+| Tool Outlook gagal atau kosong | Anda memakai **New Outlook** (`olk.exe`) | Beralih ke Classic Outlook (matikan *toggle* "New Outlook") |
+| Kalender terlihat kosong | Rentang waktu terlalu sempit atau kalender berbeda | Perbesar `days_back` / `days_ahead`; cek kalender default profil yang aktif |
+| Panggilan Office macet | Ada dialog modal terbuka atau Excel sedang dalam mode edit sel | Tutup dialog / tekan Esc, lalu coba lagi |
+| `install.ps1` diblokir | Kebijakan eksekusi PowerShell | Jalankan sesuai contoh (`-ExecutionPolicy Bypass`); AppLocker/AV kantor mungkin perlu izin IT untuk `.exe` lokal |
+| Error penggabungan konfigurasi JSON | File konfigurasi agent berisi komentar (JSONC) | Pakai `print-config.ps1` dan tempel entri secara manual |
+| `pptx-live` gagal start (`mcp.server.fastmcp`) | Terpasang MCP SDK 2.x | Jalankan ulang `install.ps1` (mengunci `mcp<2`) |
+| Pesan Teams tidak terkirim | Memang dirancang demikian | `teams_open_chat` hanya mengisi kotak ketik; tekan **Enter** di Teams (atau pakai *webhook*) |
+| `teams_read_local_cache` sedikit hasil | Cache bersifat *best-effort*; Teams klasik tidak didukung | Khusus Teams v2; coba `query` yang lebih spesifik |
+
+Masih bermasalah? Jalankan `.\servers\word-mcp-live\.venv\Scripts\python.exe .\scripts\verify_all.py` dan buka *issue* dengan menyertakan output-nya.
+
+---
+
+<a id="faq"></a>
+## ❓ FAQ
+
+- **Apakah jalan di macOS / Linux?** Tidak — proyek ini memakai Windows COM.
+- **Apakah aman untuk SharePoint co-authoring?** Edit masuk lewat jendela Office terbuka dengan AutoSave, jadi tersinkronisasi seperti edit manual. Tinjau perubahan AI seperti meninjau kerja rekan, dan aktifkan riwayat versi.
+- **Apakah proyek ini mengirim data saya ke mana pun?** Server berjalan lokal dan tidak mengunggah apa pun. Perlu diingat bahwa AI agent yang Anda pakai mengirim konteks yang dibaca ke penyedia modelnya sesuai kebijakan mereka.
+- **Apakah butuh izin Azure / admin IT?** Tidak untuk semua tool yang ada saat ini. Mode berbasis Microsoft Graph (untuk New Outlook / chat Teams penuh) butuh persetujuan tenant dan ada di roadmap.
+- **Apakah bisa mengirim email saya secara otomatis?** Tidak. Draf dibuka untuk Anda tinjau sendiri.
+
+---
+
+<a id="security"></a>
 ## 🔐 Keamanan & privasi
 
-- Server berjalan **lokal** dan hanya berbicara dengan aplikasi desktop Anda; proyek ini tidak mengunggah apa pun.
+- Server berjalan **lokal** dan hanya berbicara dengan aplikasi desktop Anda.
 - Draf dan balasan Outlook **tidak pernah dikirim otomatis**; *deep-link* chat Teams tidak pernah kirim otomatis.
 - Memberi agent kendali COM atas Office itu kuat: tinjau perubahan, aktifkan AutoSave/riwayat versi, dan waspadai *prompt* serta dokumen yang tidak tepercaya.
 - Penggabungan konfigurasi installer membuat cadangan `*.bak-msoffice-mcp` di samping tiap file yang diubah.
 
 ---
 
+<a id="verify"></a>
 ## 🧪 Verifikasi
 
 ```powershell
@@ -262,6 +338,7 @@ Menjalankan `initialize → tools/list` ke kelima server dan mencetak total tool
 
 ---
 
+<a id="roadmap"></a>
 ## 🗺️ Roadmap
 
 - [x] Server live Excel, Word, PowerPoint dengan *native builder* PowerPoint
@@ -269,6 +346,13 @@ Menjalankan `initialize → tools/list` ke kelima server dan mencetak total tool
 - [x] Auto-installer 17 agent, dokumentasi dwibahasa
 - [ ] Mode Microsoft Graph opsional untuk New Outlook / chat Teams penuh (butuh persetujuan tenant)
 - [ ] Alur lintas aplikasi (mis. rentang Excel → grafik PowerPoint → draf Outlook)
+
+---
+
+<a id="contributing"></a>
+## 🤝 Kontribusi
+
+*Issue* dan *pull request* sangat diterima. Sebelum membuka PR, jalankan `scripts/verify_all.py` dan pastikan tidak ada *path* pribadi atau nama dokumen internal yang ikut masuk. Lihat [Changelog](./CHANGELOG.md) untuk riwayat rilis.
 
 ---
 

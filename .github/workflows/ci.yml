@@ -1,0 +1,25 @@
+name: CI (Syntax & Privacy Check)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python syntax check
+        run: |
+          python -m compileall -q scripts servers/outlook-mcp-live servers/teams-mcp-live servers/pptx-mcp-live/tools/live_builder_tools.py
+
+      - name: Privacy & hardcoded-path check
+        run: |
+          ! grep -rnE "C:\\\\Users\\\\Fattah|bankindonesia|bi\.go\.id" scripts servers README.md README.id.md install.ps1
