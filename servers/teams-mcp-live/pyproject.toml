@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "teams-mcp-live"
+version = "1.0.0"
+description = "Microsoft Teams MCP Server — Local Cache, Adaptive Card Webhooks, & Deep-Links (part of microsoft-office-mcp by Fattah Pradipta Kumara)"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [
+    {name = "Fattah Pradipta Kumara"}
+]
+requires-python = ">=3.11"
+dependencies = [
+    "mcp[cli]>=1.8.0,<2.0.0",
+    "httpx>=0.27.0",
+]
+
+[tool.hatch.build.targets.wheel]
+only-include = ["teams_mcp_server.py"]
+sources = ["."]
+
+[project.scripts]
+teams-mcp-live = "teams_mcp_server:main"

@@ -3,10 +3,10 @@
     One-Click Installer for microsoft-office-mcp (Created by Fattah Pradipta Kumara).
 .DESCRIPTION
     Installs and configures the unified Microsoft Office Live MCP suite (Excel, Word, PowerPoint,
-    with extensible architecture for Outlook and Teams). Builds isolated local runtimes (Node native
+    Outlook Classic, and Microsoft Teams). Builds isolated local runtimes (Node native
     binary + Python 3.12 uv virtual environments), auto-detects installed AI coding agents
     (Antigravity, Claude Code, Claude Desktop, OpenAI Codex, Cursor, Windsurf, VS Code Copilot,
-    Gemini CLI, Qwen Code, Kiro, Cline, Roo Code, opencode, jcode, omp, pi), and verifies all 259 tools.
+    Gemini CLI, Qwen Code, Kiro, Cline, Roo Code, opencode, jcode, omp, pi), and verifies all 273 tools.
 #>
 param(
     [string]$Author = $env:USERNAME,
@@ -76,8 +76,17 @@ uv venv "$RepoRoot\servers\pptx-mcp-live\.venv" --python 3.12 --clear
 $pptxPy = "$RepoRoot\servers\pptx-mcp-live\.venv\Scripts\python.exe"
 uv pip install --python $pptxPy -e "$RepoRoot\servers\pptx-mcp-live" "mcp[cli]>=1.8.0,<2.0.0" pywin32 pillow
 
+uv venv "$RepoRoot\servers\outlook-mcp-live\.venv" --python 3.12 --clear
+$outlookPy = "$RepoRoot\servers\outlook-mcp-live\.venv\Scripts\python.exe"
+uv pip install --python $outlookPy -e "$RepoRoot\servers\outlook-mcp-live"
+
+uv venv "$RepoRoot\servers\teams-mcp-live\.venv" --python 3.12 --clear
+$teamsPy = "$RepoRoot\servers\teams-mcp-live\.venv\Scripts\python.exe"
+uv pip install --python $teamsPy -e "$RepoRoot\servers\teams-mcp-live"
+
 & $wordPy -c "import win32com.client, pythoncom; print('      -> word-live win32com OK')"
 & $pptxPy -c "import win32com.client, pythoncom; print('      -> pptx-live win32com OK')"
+& $outlookPy -c "import win32com.client, pythoncom; print('      -> outlook-live win32com OK')"
 
 # 4. Register in Client MCP Configuration(s) (Safe Merge — preserves other MCP servers!)
 Write-Host "[4/4] Mendaftarkan konfigurasi MCP (safe merge)..." -ForegroundColor Cyan
@@ -85,7 +94,7 @@ Write-Host "[4/4] Mendaftarkan konfigurasi MCP (safe merge)..." -ForegroundColor
 
 # 5. End-to-End Handshake Verification
 if (-not $SkipVerify -and $Transport -eq "stdio") {
-    Write-Host "`nMenjalankan verifikasi handshake JSON-RPC (259 tools)..." -ForegroundColor Cyan
+    Write-Host "`nMenjalankan verifikasi handshake JSON-RPC (273 tools)..." -ForegroundColor Cyan
     & $wordPy "$RepoRoot\scripts\verify_all.py"
 }
 

@@ -20,11 +20,15 @@ def main():
     excel_exe = excel_matches[0] if excel_matches else ""
     word_exe = str(repo_root / "servers" / "word-mcp-live" / ".venv" / "Scripts" / "word-mcp-live.exe")
     pptx_exe = str(repo_root / "servers" / "pptx-mcp-live" / ".venv" / "Scripts" / "ppt_mcp_server.exe")
+    outlook_exe = str(repo_root / "servers" / "outlook-mcp-live" / ".venv" / "Scripts" / "outlook-mcp-live.exe")
+    teams_exe = str(repo_root / "servers" / "teams-mcp-live" / ".venv" / "Scripts" / "teams-mcp-live.exe")
 
     targets = [
         ("excel-live", excel_exe, {}),
         ("word-live", word_exe, {"PYTHONUTF8": "1"}),
         ("pptx-live", pptx_exe, {"PYTHONUTF8": "1"}),
+        ("outlook-live", outlook_exe, {"PYTHONUTF8": "1"}),
+        ("teams-live", teams_exe, {"PYTHONUTF8": "1"}),
     ]
 
     all_ok = True
@@ -45,7 +49,7 @@ def main():
         print("VERIFICATION FAILED: One or more servers did not pass.")
         sys.exit(1)
 
-    print(f"ALL 3 LIVE OFFICE MCP SERVERS PASSED ({total_tools} TOTAL TOOLS READY)")
+    print(f"ALL {len(targets)} LIVE OFFICE MCP SERVERS PASSED ({total_tools} TOTAL TOOLS READY)")
     print("=" * 60)
 
 

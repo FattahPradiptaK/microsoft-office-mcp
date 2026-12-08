@@ -4,8 +4,8 @@
 #  Compatible with Windows PowerShell 5.1 and PowerShell 7+.
 # =====================================================================
 
-$script:ServerNames = @("excel-live", "word-live", "pptx-live")
-$script:HttpPorts = @{ "excel-live" = 8765; "word-live" = 8766; "pptx-live" = 8767 }
+$script:ServerNames = @("excel-live", "word-live", "pptx-live", "outlook-live", "teams-live")
+$script:HttpPorts = @{ "excel-live" = 8765; "word-live" = 8766; "pptx-live" = 8767; "outlook-live" = 8768; "teams-live" = 8769 }
 $script:Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
 # ---------------------------------------------------------------------
@@ -114,6 +114,14 @@ function Get-ServerDefinitions([string]$RepoRoot, [string]$Author, [string]$Init
         "pptx-live"  = [ordered]@{
             command = (Join-Path $RepoRoot "servers\pptx-mcp-live\.venv\Scripts\ppt_mcp_server.exe"); args = @()
             env = [ordered]@{ MCP_AUTHOR = $Author; MCP_AUTHOR_INITIALS = $Initials; PYTHONUTF8 = "1" }
+        }
+        "outlook-live" = [ordered]@{
+            command = (Join-Path $RepoRoot "servers\outlook-mcp-live\.venv\Scripts\outlook-mcp-live.exe"); args = @()
+            env = [ordered]@{ PYTHONUTF8 = "1" }
+        }
+        "teams-live" = [ordered]@{
+            command = (Join-Path $RepoRoot "servers\teams-mcp-live\.venv\Scripts\teams-mcp-live.exe"); args = @()
+            env = [ordered]@{ PYTHONUTF8 = "1" }
         }
     }
 }

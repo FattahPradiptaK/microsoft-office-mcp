@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "outlook-mcp-live"
+version = "1.0.0"
+description = "Live Microsoft Outlook Desktop COM MCP Server (part of microsoft-office-mcp by Fattah Pradipta Kumara)"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [
+    {name = "Fattah Pradipta Kumara"}
+]
+requires-python = ">=3.11"
+dependencies = [
+    "mcp[cli]>=1.8.0,<2.0.0",
+    "pywin32>=306; sys_platform == 'win32'",
+]
+
+[tool.hatch.build.targets.wheel]
+only-include = ["outlook_mcp_server.py"]
+sources = ["."]
+
+[project.scripts]
+outlook-mcp-live = "outlook_mcp_server:main"

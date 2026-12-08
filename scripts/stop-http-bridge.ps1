@@ -1,5 +1,5 @@
 $ErrorActionPreference = "SilentlyContinue"
-foreach ($port in @(8765, 8766, 8767)) {
+foreach ($port in @(8765, 8766, 8767, 8768, 8769)) {
     $conns = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
     foreach ($c in $conns) {
         if ($c.OwningProcess -gt 4) {

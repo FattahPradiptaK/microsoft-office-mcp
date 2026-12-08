@@ -1,28 +1,27 @@
 <div align="center">
 
-<!-- Language Switcher -->
 <p>
   <a href="./README.md"><img src="https://img.shields.io/badge/🇬🇧_English-Active-0B5EA8?style=for-the-badge" alt="English"></a>
   <a href="./README.id.md"><img src="https://img.shields.io/badge/🇮🇩_Bahasa_Indonesia-Baca_di_Sini-1E8E5A?style=for-the-badge" alt="Bahasa Indonesia"></a>
 </p>
 
-<h1>🚀 Microsoft Office MCP (<code>microsoft-office-mcp</code>)</h1>
+<h1>🚀 Microsoft Office MCP</h1>
 
 <p>
-  <strong>The Universal Live COM Automation Suite for AI Coding Agents</strong><br>
-  Control <strong>live, open Microsoft Excel, Word, &amp; PowerPoint</strong> windows in real time — <strong>100% SharePoint / OneDrive Co-Authoring safe</strong> &amp; <strong>100% native editable Office objects</strong>.
+  <strong>Live Microsoft Office automation for every AI coding agent</strong><br>
+  Excel · Word · PowerPoint · Outlook · Teams — driven through native Windows COM, in the windows you already have open.
 </p>
 
-<!-- Colorful Badges -->
 <p>
-  <img src="https://img.shields.io/badge/MCP_Tools-259_Ready-1E8E5A?style=flat-square&logo=modelcontextprotocol&logoColor=white" alt="259 Tools">
-  <img src="https://img.shields.io/badge/Excel_Live-64_Tools_(437_Ops)-217346?style=flat-square&logo=microsoftexcel&logoColor=white" alt="Excel">
-  <img src="https://img.shields.io/badge/Word_Live-120_Tools-2B579A?style=flat-square&logo=microsoftword&logoColor=white" alt="Word">
-  <img src="https://img.shields.io/badge/PowerPoint_Live-75_Tools_(37_COM)-D24726?style=flat-square&logo=microsoftpowerpoint&logoColor=white" alt="PowerPoint">
-  <img src="https://img.shields.io/badge/Outlook_%26_Teams-Roadmap-6264A7?style=flat-square&logo=microsoftteams&logoColor=white" alt="Roadmap">
+  <img src="https://img.shields.io/badge/MCP_Tools-273_Ready-1E8E5A?style=flat-square" alt="273 Tools">
+  <img src="https://img.shields.io/badge/Excel-64_Tools-217346?style=flat-square&logo=microsoftexcel&logoColor=white" alt="Excel">
+  <img src="https://img.shields.io/badge/Word-120_Tools-2B579A?style=flat-square&logo=microsoftword&logoColor=white" alt="Word">
+  <img src="https://img.shields.io/badge/PowerPoint-75_Tools-D24726?style=flat-square&logo=microsoftpowerpoint&logoColor=white" alt="PowerPoint">
+  <img src="https://img.shields.io/badge/Outlook-8_Tools-0078D4?style=flat-square&logo=microsoftoutlook&logoColor=white" alt="Outlook">
+  <img src="https://img.shields.io/badge/Teams-6_Tools-6264A7?style=flat-square&logo=microsoftteams&logoColor=white" alt="Teams">
 </p>
 <p>
-  <img src="https://img.shields.io/badge/AI_Clients-17_Supported-7C3AED?style=flat-square" alt="17 Clients">
+  <img src="https://img.shields.io/badge/AI_Agents-17_Supported-7C3AED?style=flat-square" alt="17 agents">
   <img src="https://img.shields.io/badge/Platform-Windows_10_%2F_11-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows">
   <img src="https://img.shields.io/badge/License-MIT-F59E0B?style=flat-square" alt="MIT">
   <img src="https://img.shields.io/badge/Author-Fattah_Pradipta_Kumara-0D2B4E?style=flat-square" alt="Author">
@@ -32,15 +31,36 @@
 
 ---
 
-## ✨ Why `microsoft-office-mcp`?
+## ✨ Why this project?
 
-Most Office MCP servers only edit **closed files on disk** (causing SharePoint sync conflicts / `File Locked` errors) or insert **flattened static screenshots** into PowerPoint. **`microsoft-office-mcp`** attaches directly to your **running Microsoft Office Desktop applications** via **Windows COM**:
+Many Office MCP servers edit **closed files on disk** — which collides with SharePoint sync and file locks — or paste **flat screenshots** into slides. `microsoft-office-mcp` attaches to your **running Office desktop apps** through Windows COM:
 
-- 🤝 **SharePoint / OneDrive Live Co-Authoring Safe:** Edits happen inside your open Office window with AutoSave ON — collaborators see your changes live without file-lock collisions.
-- 🎨 **100% Native Editable Objects:** Every PowerPoint shape, textbox, multi-run rich text, arrow, table, and chart is a real clickable Office object — never a static picture.
-- ↩️ **Native Undo (`Ctrl+Z`) & Tracked Changes:** Word edits wrap in `UndoRecord` and native **Track Changes** stamped with your author name & initials.
-- ⚡ **Zero Cold-Start Lag (`<100ms`):** Pre-installed local `.exe` binaries & isolated Python 3.12 virtual environments (no `npx`/`uvx` download delays).
-- 🌐 **Universal 17-Agent Support:** One installer auto-detects and safely merges into **Antigravity, Claude Code, Claude Desktop, OpenAI Codex, Cursor, Windsurf, VS Code Copilot, Gemini CLI, Qwen Code, Kiro, Cline, Roo Code, opencode, jcode, Oh My Pi (`omp`), & Pi (`pi`)**.
+- 🤝 **SharePoint / OneDrive co-authoring friendly** — edits happen inside the open window with AutoSave on, so collaborators see changes live and nothing is file-locked.
+- 🎨 **Native, editable PowerPoint objects** — shapes, text boxes, rich multi-run text, arrows, tables and charts are real Office objects, never pictures.
+- ↩️ **Native undo & review trail** — Word edits use `UndoRecord` (one `Ctrl+Z`) and real **Track Changes** under your name.
+- 📬 **Outlook & Teams without admin consent** — Classic Outlook via COM; Teams via window inspection, deep-links, webhooks and a read-only local cache. No Azure app registration, no OAuth.
+- ⚡ **Fast start** — pre-installed local binaries and isolated Python 3.12 virtual environments (no `npx`/`uvx` download on every launch).
+- 🌐 **One installer, 17 agents** — auto-detects and safely merges into each agent's config.
+
+> **Honest scope notes**
+> - Windows only (COM). Desktop Office is required; Office on the web / mobile is not supported.
+> - Outlook tools need **Classic Outlook** (`OUTLOOK.EXE`). *New Outlook* (`olk.exe`) has no COM API — switch back via the "New Outlook" toggle.
+> - Teams cannot send messages without admin-approved APIs: `teams_open_chat` pre-fills a chat and **you press Enter**; automatic posting uses a Workflow webhook.
+> - The Teams cache reader is best-effort and read-only; it extracts readable fragments, not a structured chat API.
+
+---
+
+## 🧩 Modules
+
+| Module | App | Tools | Highlights |
+| :--- | :--- | :---: | :--- |
+| `excel-live` | Excel | **64** | Open SharePoint workbooks, formulas & diagnostics, PivotTables, Power Query, Data Model/DAX, charts, conditional formatting, VBA, sheet screenshots |
+| `word-live` | Word | **120** | In-place editing, native Track Changes, single-step undo, threaded comments, tables, equations, layout diagnostics |
+| `pptx-live` | PowerPoint | **75** | 37 live COM tools incl. a native builder (`add_shape`, `add_textbox`, `add_table`, `add_chart`, `add_line`, `batch_build`, `get_shape_details`, slide duplication/layout inheritance) |
+| `outlook-live` | Outlook (Classic) | **8** | Accounts, inbox/folders, search, read, draft & reply (never auto-send), calendar with `happening_now`, meeting drafts |
+| `teams-live` | Teams | **6** | **Meeting-status detection**, Adaptive Card webhook, chat/meeting deep-links, local-cache search |
+
+Per-module docs: [`servers/outlook-mcp-live`](./servers/outlook-mcp-live/README.md) · [`servers/teams-mcp-live`](./servers/teams-mcp-live/README.md)
 
 ---
 
@@ -48,37 +68,34 @@ Most Office MCP servers only edit **closed files on disk** (causing SharePoint s
 
 ```mermaid
 flowchart LR
-  subgraph Agents["🤖 17 Supported AI Coding Agents"]
+  subgraph Agents["🤖 17 AI coding agents"]
     A1["Antigravity · Claude Code · Codex"]
     A2["Cursor · Windsurf · VS Code · Kiro"]
     A3["jcode · omp · pi · opencode · Gemini CLI"]
   end
-
-  subgraph Transport["🔌 Dual Transport"]
-    T1["stdio (Default · <100ms)"]
-    T2["Streamable HTTP /mcp (Anti-Sandbox)"]
+  subgraph Transport["🔌 Transport"]
+    T1["stdio (default)"]
+    T2["Streamable HTTP /mcp (fallback)"]
   end
-
-  subgraph Servers["⚙️ microsoft-office-mcp (259 Tools)"]
-    S1["excel-live (64 tools)"]
-    S2["word-live (120 tools)"]
-    S3["pptx-live (75 tools · 12 Native Builder)"]
-    S4["outlook-live & teams-live (Planned)"]
+  subgraph Servers["⚙️ microsoft-office-mcp"]
+    S1["excel-live"]
+    S2["word-live"]
+    S3["pptx-live"]
+    S4["outlook-live"]
+    S5["teams-live"]
   end
-
-  subgraph Desktop["🖥️ Live Windows Office + SharePoint"]
-    D1["Excel · Word · PowerPoint Desktop"]
-    D2["☁️ SharePoint / OneDrive AutoSave"]
+  subgraph Desktop["🖥️ Your open Windows apps"]
+    D1["Excel · Word · PowerPoint · Classic Outlook · Teams"]
+    D2["☁️ SharePoint / OneDrive / Microsoft 365"]
   end
-
   Agents --> Transport --> Servers --> D1 --> D2
 ```
 
 ---
 
-## ⚡ 1-Click Universal Installation (Windows 10 / 11)
+## ⚡ Install (Windows 10 / 11)
 
-> **Prerequisites:** Windows 10/11 + Microsoft Office Desktop (2016 / 2019 / 2021 / Microsoft 365). `install.ps1` automatically installs `Node.js` and `uv` if missing.
+> **Prerequisites:** Windows 10/11 and desktop Office (2016+ / Microsoft 365). `install.ps1` installs `Node.js` and `uv` if missing and needs internet access.
 
 ```powershell
 git clone https://github.com/FattahPradiptaK/microsoft-office-mcp.git C:\GitHub\microsoft-office-mcp
@@ -86,156 +103,177 @@ cd C:\GitHub\microsoft-office-mcp
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-### Useful Installer Options
+The installer builds the runtimes, registers all five servers in every detected agent (safe merge, `.bak-msoffice-mcp` backups), then runs a JSON-RPC handshake against each server and reports the total tool count.
+
+### Options
 
 ```powershell
-# 1. Auto-detect ALL installed AI agents on this PC (default):
-.\install.ps1
-
-# 2. Custom author name & initials for Word Tracked Changes:
-.\install.ps1 -Author "Fattah Pradipta Kumara" -Initials "FPK"
-
-# 3. Target specific clients only (comma-separated) or ALL 17 clients:
-.\install.ps1 -Client "antigravity,claude-code,codex,cursor,jcode"
-.\install.ps1 -Client all
+.\install.ps1                                             # auto-detect installed agents (default)
+.\install.ps1 -Author "Your Name" -Initials "YN"          # name used for Word Track Changes
+.\install.ps1 -Client "antigravity,claude-code,codex"     # specific agents (comma-separated)
+.\install.ps1 -Client all                                 # all 17 supported agents
+.\scripts\print-config.ps1 -Client cursor                 # print a ready-to-paste config
+.\uninstall.ps1 -Client all                               # remove entries (other MCP servers untouched)
 ```
+
+Supported client keys: `antigravity`, `claude-code`, `claude-desktop`, `codex`, `cursor`, `windsurf`, `vscode`, `copilot-cli`, `gemini-cli`, `qwen-code`, `kiro`, `cline`, `roo-code`, `opencode`, `jcode`, `omp`, `pi`.
 
 ---
 
-## 🤖 Step-by-Step Guide for Every AI Coding Agent
+## 🤖 Step-by-step per agent
 
-Click any agent below to expand its exact config path, format, and verification command. *(Or run `.\scripts\print-config.ps1 -Client <name>` to print the ready-to-paste config for your machine!)*
+Click an agent to expand. After installing, **reload the agent's MCP list or restart it**.
 
 <details>
-<summary><strong>1. Google Antigravity</strong> — <code>~/.gemini/config/mcp_config.json</code> (JSON · <code>mcpServers</code>)</summary>
+<summary><strong>Google Antigravity</strong> — <code>~/.gemini/config/mcp_config.json</code></summary>
 
-1. Run `.\install.ps1 -Client antigravity` (or `-Client auto`).
-2. In Antigravity UI, open **Additional Options (`...`) > MCP Servers** and click **Refresh** (or restart Antigravity).
-3. Supports both `stdio` (default) and Streamable HTTP (`http://127.0.0.1:8765-8767/mcp`).
+1. `.\install.ps1 -Client antigravity`
+2. **Additional Options (`...`) → MCP Servers → Refresh** (or restart).
+3. Supports `stdio` and Streamable HTTP.
 
 </details>
 
 <details>
-<summary><strong>2. Claude Code (CLI)</strong> — <code>~/.claude.json</code> (via <code>claude mcp add --scope user</code>)</summary>
+<summary><strong>Claude Code (CLI)</strong> — via <code>claude mcp add --scope user</code></summary>
 
-1. Run `.\install.ps1 -Client claude-code` — automatically runs `claude mcp add --scope user` for `excel-live`, `word-live`, and `pptx-live`.
-2. Verify inside terminal: `claude mcp list`
-3. Start a new `claude` session and ask it to inspect your open Office window.
-
-</details>
-
-<details>
-<summary><strong>3. Claude Desktop</strong> — <code>%APPDATA%\Claude\claude_desktop_config.json</code> (JSON · <code>mcpServers</code>)</summary>
-
-1. Run `.\install.ps1 -Client claude-desktop`.
-2. Completely quit Claude Desktop from the system tray and reopen it.
-3. Click the **🔌 Tools / Connectors** icon in the chat input to confirm `excel-live`, `word-live`, and `pptx-live` are active. *(Note: Claude Desktop uses `stdio` only).*
+1. `.\install.ps1 -Client claude-code` (runs `claude mcp add` for each server).
+2. Verify: `claude mcp list`
+3. Start a new `claude` session.
 
 </details>
 
 <details>
-<summary><strong>4. OpenAI Codex (CLI &amp; IDE)</strong> — <code>~/.codex/config.toml</code> (TOML · <code>[mcp_servers.*]</code>)</summary>
+<summary><strong>Claude Desktop</strong> — <code>%APPDATA%\Claude\claude_desktop_config.json</code></summary>
 
-1. Run `.\install.ps1 -Client codex` — safely appends `[mcp_servers.excel-live]`, `[mcp_servers.word-live]`, and `[mcp_servers.pptx-live]` with `startup_timeout_sec = 60` and `tool_timeout_sec = 300`.
+1. `.\install.ps1 -Client claude-desktop`
+2. Fully quit Claude Desktop (system tray) and reopen it.
+3. Check the tools/connectors icon. `stdio` only.
+
+</details>
+
+<details>
+<summary><strong>OpenAI Codex (CLI &amp; IDE)</strong> — <code>~/.codex/config.toml</code></summary>
+
+1. `.\install.ps1 -Client codex` (adds `[mcp_servers.*]` blocks with generous start-up/tool timeouts).
 2. Verify: `codex mcp list`
-3. Restart your Codex session / IDE extension.
+3. Restart the Codex session / IDE extension.
 
 </details>
 
 <details>
-<summary><strong>5. Cursor</strong> — <code>~/.cursor/mcp.json</code> (JSON · <code>mcpServers</code>)</summary>
+<summary><strong>Cursor</strong> — <code>~/.cursor/mcp.json</code></summary>
 
-1. Run `.\install.ps1 -Client cursor`.
-2. Open **Cursor Settings (`Ctrl+Shift+J`) > Features > MCP** and click **Refresh** if needed.
-
-</details>
-
-<details>
-<summary><strong>6. Windsurf (Codeium)</strong> — <code>~/.codeium/windsurf/mcp_config.json</code> (JSON · <code>mcpServers</code>)</summary>
-
-1. Run `.\install.ps1 -Client windsurf`.
-2. Open the **Cascade** panel > **MCP Servers** icon > **Refresh**. *(In HTTP mode, Windsurf automatically uses `serverUrl`).*
+1. `.\install.ps1 -Client cursor`
+2. **Cursor Settings → Features → MCP** → refresh.
 
 </details>
 
 <details>
-<summary><strong>7. VS Code + GitHub Copilot &amp; Copilot CLI</strong> — <code>%APPDATA%\Code\User\mcp.json</code> &amp; <code>~/.copilot/mcp-config.json</code></summary>
+<summary><strong>Windsurf</strong> — <code>~/.codeium/windsurf/mcp_config.json</code></summary>
 
-- **VS Code Copilot:** Run `.\install.ps1 -Client vscode` (writes `"servers"` with `"type": "stdio"`), then reload VS Code (`Ctrl+Shift+P` → `Developer: Reload Window`).
-- **GitHub Copilot CLI:** Run `.\install.ps1 -Client copilot-cli` (writes `~/.copilot/mcp-config.json` with `"type": "local"` and `"tools": ["*"]`).
-
-</details>
-
-<details>
-<summary><strong>8. Gemini CLI &amp; Qwen Code</strong> — <code>~/.gemini/settings.json</code> &amp; <code>~/.qwen/settings.json</code></summary>
-
-1. Run `.\install.ps1 -Client gemini-cli` or `-Client qwen-code`.
-2. Restart `gemini` / `qwen` CLI and run `/mcp` to verify all 3 servers are connected.
+1. `.\install.ps1 -Client windsurf`
+2. Cascade panel → MCP icon → refresh. (HTTP mode uses `serverUrl`.)
 
 </details>
 
 <details>
-<summary><strong>9. Kiro, Cline, &amp; Roo Code</strong> — <code>~/.kiro/settings/mcp.json</code> &amp; VS Code <code>globalStorage</code></summary>
+<summary><strong>VS Code + Copilot / Copilot CLI</strong> — <code>%APPDATA%\Code\User\mcp.json</code> · <code>~/.copilot/mcp-config.json</code></summary>
 
-- **Kiro:** `.\install.ps1 -Client kiro`
-- **Cline:** `.\install.ps1 -Client cline`
-- **Roo Code:** `.\install.ps1 -Client roo-code`
+- VS Code: `.\install.ps1 -Client vscode`, then **Developer: Reload Window**.
+- Copilot CLI: `.\install.ps1 -Client copilot-cli`.
 
 </details>
 
 <details>
-<summary><strong>10. opencode</strong> — <code>~/.config/opencode/opencode.json</code> (JSON · <code>mcp</code>)</summary>
+<summary><strong>Gemini CLI &amp; Qwen Code</strong> — <code>~/.gemini/settings.json</code> · <code>~/.qwen/settings.json</code></summary>
 
-1. Run `.\install.ps1 -Client opencode` — automatically formats `"mcp"` entries with `"type": "local"` and `"command": ["..."]`.
+1. `.\install.ps1 -Client gemini-cli` or `-Client qwen-code`
+2. Restart the CLI and run `/mcp`.
+
+</details>
+
+<details>
+<summary><strong>Kiro, Cline, Roo Code</strong></summary>
+
+- Kiro: `.\install.ps1 -Client kiro` (`~/.kiro/settings/mcp.json`)
+- Cline: `.\install.ps1 -Client cline` (VS Code `globalStorage`)
+- Roo Code: `.\install.ps1 -Client roo-code` (VS Code `globalStorage`)
+
+</details>
+
+<details>
+<summary><strong>opencode</strong> — <code>~/.config/opencode/opencode.json</code></summary>
+
+1. `.\install.ps1 -Client opencode` (writes `mcp` entries with `type: local`).
 2. Restart `opencode`.
 
 </details>
 
 <details>
-<summary><strong>11. jcode</strong> — <code>~/.jcode/mcp.json</code> (JSON · <code>servers</code> / <code>mcpServers</code> · <code>stdio</code>)</summary>
+<summary><strong>jcode</strong> — <code>~/.jcode/mcp.json</code></summary>
 
-1. Run `.\install.ps1 -Client jcode` — automatically detects whether your `~/.jcode/mcp.json` uses `"servers"` or `"mcpServers"` and merges cleanly.
-2. Restart `jcode` (uses fast `stdio` transport).
+1. `.\install.ps1 -Client jcode` (detects `servers` vs `mcpServers`, preserves existing entries).
+2. Restart `jcode`. stdio only.
 
 </details>
 
 <details>
-<summary><strong>12. Oh My Pi (<code>omp</code>) &amp; Pi coding agent (<code>pi</code>)</strong> — <code>~/.omp/agent/mcp.json</code> &amp; <code>~/.pi/agent/mcp.json</code></summary>
+<summary><strong>Oh My Pi (<code>omp</code>) &amp; Pi (<code>pi</code>)</strong> — <code>~/.omp/agent/mcp.json</code> · <code>~/.pi/agent/mcp.json</code></summary>
 
-- **Oh My Pi (`omp`):** Run `.\install.ps1 -Client omp`.
-- **Pi (`pi`):** Run `.\install.ps1 -Client pi` (make sure `pi-mcp-adapter` is installed via `pi install npm:pi-mcp-adapter`). Run `/mcp` inside Pi to verify.
+- omp: `.\install.ps1 -Client omp`
+- pi: `.\install.ps1 -Client pi` — requires `pi install npm:pi-mcp-adapter`; run `/mcp` to verify.
 
 </details>
 
 ---
 
-## 🛡️ Anti-Sandbox Desktop HTTP Bridge (Optional Fallback)
+## 🛡️ HTTP bridge (fallback)
 
-If an AI client runs its MCP host inside an isolated desktop session that cannot see your open Office windows, switch to **Streamable HTTP (`/mcp`)** running in your interactive Windows session:
+If an agent runs its MCP host in a session that cannot see your open Office windows, run the servers in your interactive session and connect over Streamable HTTP:
 
 ```powershell
-cd C:\GitHub\microsoft-office-mcp
 .\scripts\switch-transport.ps1 -Mode http -Client auto
-.\scripts\start-http-bridge.ps1
-```
-
-To stop the background HTTP bridge or switch back to `stdio`:
-```powershell
+.\scripts\start-http-bridge.ps1        # 8765 excel · 8766 word · 8767 pptx · 8768 outlook · 8769 teams
+# ... later
 .\scripts\stop-http-bridge.ps1
 .\scripts\switch-transport.ps1 -Mode stdio -Client auto
 ```
+
+All ports bind to `127.0.0.1` only.
+
+---
+
+## 🔐 Security & privacy
+
+- Servers run **locally** and talk only to your open desktop apps; nothing is uploaded by this project.
+- Outlook drafts and replies are **never sent automatically**; Teams chat deep-links never auto-send.
+- Giving an agent COM control of Office is powerful: review changes, keep AutoSave/version history on, and be careful with untrusted prompts and documents.
+- Installer config merges create `*.bak-msoffice-mcp` backups next to each edited file.
+
+---
+
+## 🧪 Verify
+
+```powershell
+.\servers\word-mcp-live\.venv\Scripts\python.exe .\scripts\verify_all.py
+```
+
+Runs `initialize → tools/list` against all five servers and prints the total tool count.
 
 ---
 
 ## 🗺️ Roadmap
 
-- [x] **Phase 1:** Excel Live (`64` tools), Word Live (`120` tools), Enhanced PowerPoint Live (`75` tools with 12 native editable builder tools), &amp; 17-Client Auto-Installer.
-- [ ] **Phase 2 (`outlook-live`):** Live Outlook Desktop COM (`Outlook.Application`) — inbox triage, draft composer, attachments, calendar &amp; meeting invites (`:8768/mcp`).
-- [ ] **Phase 3 (`teams-live`):** Microsoft Teams integration — channel/chat context, Adaptive Cards, meeting action-items sync (`:8769/mcp`).
+- [x] Excel, Word, PowerPoint live servers with the native PowerPoint builder
+- [x] Outlook (Classic) COM server and Teams zero-consent server
+- [x] 17-agent auto-installer, bilingual docs
+- [ ] Optional Microsoft Graph mode for New Outlook / full Teams chat (requires tenant consent)
+- [ ] Cross-app workflows (e.g. Excel range → PowerPoint chart → Outlook draft)
 
 ---
 
-## 👤 Author &amp; License
+## 👤 Author & license
 
-**Created &amp; Maintained by Fattah Pradipta Kumara** · Licensed under [MIT](./LICENSE).  
-Built upon and extending open-source foundations from [`sbroenne/mcp-server-excel`](https://github.com/sbroenne/mcp-server-excel), [`ykarapazar/word-mcp-live`](https://github.com/ykarapazar/word-mcp-live), and [`ykarapazar/pptx-mcp-live`](https://github.com/ykarapazar/pptx-mcp-live).
+**Fattah Pradipta Kumara** · [MIT](./LICENSE)
+
+Built on and extending [`sbroenne/mcp-server-excel`](https://github.com/sbroenne/mcp-server-excel), [`ykarapazar/word-mcp-live`](https://github.com/ykarapazar/word-mcp-live) and [`ykarapazar/pptx-mcp-live`](https://github.com/ykarapazar/pptx-mcp-live) (MIT).

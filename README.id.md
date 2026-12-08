@@ -1,28 +1,27 @@
 <div align="center">
 
-<!-- Language Switcher -->
 <p>
   <a href="./README.md"><img src="https://img.shields.io/badge/🇬🇧_English-Read_Here-0B5EA8?style=for-the-badge" alt="English"></a>
   <a href="./README.id.md"><img src="https://img.shields.io/badge/🇮🇩_Bahasa_Indonesia-Aktif-1E8E5A?style=for-the-badge" alt="Bahasa Indonesia"></a>
 </p>
 
-<h1>🚀 Microsoft Office MCP (<code>microsoft-office-mcp</code>)</h1>
+<h1>🚀 Microsoft Office MCP</h1>
 
 <p>
-  <strong>Platform Otomasi Live COM Universal untuk Semua AI Coding Agent</strong><br>
-  Kontrol langsung jendela <strong>Microsoft Excel, Word, &amp; PowerPoint yang sedang terbuka</strong> secara <em>real-time</em> — <strong>100% aman untuk SharePoint / OneDrive Live Co-Authoring</strong> &amp; <strong>100% objek asli yang bisa diklik dan diedit</strong>.
+  <strong>Otomasi Microsoft Office secara langsung untuk semua AI coding agent</strong><br>
+  Excel · Word · PowerPoint · Outlook · Teams — dikendalikan lewat Windows COM native, di jendela yang sudah Anda buka.
 </p>
 
-<!-- Colorful Badges -->
 <p>
-  <img src="https://img.shields.io/badge/Total_Tools-259_Siap_Pakai-1E8E5A?style=flat-square&logo=modelcontextprotocol&logoColor=white" alt="259 Tools">
-  <img src="https://img.shields.io/badge/Excel_Live-64_Tools_(437_Operasi)-217346?style=flat-square&logo=microsoftexcel&logoColor=white" alt="Excel">
-  <img src="https://img.shields.io/badge/Word_Live-120_Tools-2B579A?style=flat-square&logo=microsoftword&logoColor=white" alt="Word">
-  <img src="https://img.shields.io/badge/PowerPoint_Live-75_Tools_(37_COM)-D24726?style=flat-square&logo=microsoftpowerpoint&logoColor=white" alt="PowerPoint">
-  <img src="https://img.shields.io/badge/Outlook_%26_Teams-Roadmap-6264A7?style=flat-square&logo=microsoftteams&logoColor=white" alt="Roadmap">
+  <img src="https://img.shields.io/badge/MCP_Tools-273_Siap-1E8E5A?style=flat-square" alt="273 Tools">
+  <img src="https://img.shields.io/badge/Excel-64_Tools-217346?style=flat-square&logo=microsoftexcel&logoColor=white" alt="Excel">
+  <img src="https://img.shields.io/badge/Word-120_Tools-2B579A?style=flat-square&logo=microsoftword&logoColor=white" alt="Word">
+  <img src="https://img.shields.io/badge/PowerPoint-75_Tools-D24726?style=flat-square&logo=microsoftpowerpoint&logoColor=white" alt="PowerPoint">
+  <img src="https://img.shields.io/badge/Outlook-8_Tools-0078D4?style=flat-square&logo=microsoftoutlook&logoColor=white" alt="Outlook">
+  <img src="https://img.shields.io/badge/Teams-6_Tools-6264A7?style=flat-square&logo=microsoftteams&logoColor=white" alt="Teams">
 </p>
 <p>
-  <img src="https://img.shields.io/badge/AI_Clients-17_Agent_Didukung-7C3AED?style=flat-square" alt="17 Clients">
+  <img src="https://img.shields.io/badge/AI_Agent-17_Didukung-7C3AED?style=flat-square" alt="17 agent">
   <img src="https://img.shields.io/badge/Platform-Windows_10_%2F_11-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows">
   <img src="https://img.shields.io/badge/Lisensi-MIT-F59E0B?style=flat-square" alt="MIT">
   <img src="https://img.shields.io/badge/Pembuat-Fattah_Pradipta_Kumara-0D2B4E?style=flat-square" alt="Author">
@@ -32,53 +31,71 @@
 
 ---
 
-## ✨ Mengapa `microsoft-office-mcp`?
+## ✨ Mengapa proyek ini?
 
-Kebanyakan MCP Office hanya mengedit **file tertutup di disk** (menyebabkan konflik sinkronisasi SharePoint / *File Locked*) atau menempelkan **gambar statis** ke PowerPoint. **`microsoft-office-mcp`** terhubung langsung ke **aplikasi Desktop Microsoft Office yang sedang aktif** melalui **Windows COM**:
+Banyak MCP Office hanya mengedit **file tertutup di disk** — yang bentrok dengan sinkronisasi SharePoint dan *file lock* — atau menempelkan **screenshot statis** ke slide. `microsoft-office-mcp` terhubung ke **aplikasi Office desktop yang sedang berjalan** lewat Windows COM:
 
-- 🤝 **Aman untuk SharePoint / OneDrive Live Co-Authoring:** Perubahan terjadi langsung di jendela Office Anda dengan AutoSave aktif — rekan kerja melihat perubahan secara *live* tanpa bentrok file.
-- 🎨 **100% Objek Asli (*Native Editable*):** Setiap kotak, *textbox*, teks multi-warna, panah, tabel, dan grafik di PowerPoint adalah objek asli PowerPoint yang bisa diklik, digeser, dan diedit — bukan foto.
-- ↩️ **Undo (`Ctrl+Z`) & Tracked Changes Asli:** Perubahan di Word dibungkus `UndoRecord` dan **Track Changes** resmi atas nama & inisial Anda.
-- ⚡ **Tanpa Jeda Loading (`<100ms`):** Menggunakan *binary* lokal & *virtual environment* Python 3.12 terisolasi (tanpa jeda unduhan `npx`/`uvx` berulang).
-- 🌐 **Mendukung 17 AI Coding Agent Sekaligus:** Satu *installer* otomatis mendeteksi dan menggabungkan (*safe merge*) ke **Antigravity, Claude Code, Claude Desktop, OpenAI Codex, Cursor, Windsurf, VS Code Copilot, Gemini CLI, Qwen Code, Kiro, Cline, Roo Code, opencode, jcode, Oh My Pi (`omp`), & Pi (`pi`)**.
+- 🤝 **Ramah SharePoint / OneDrive co-authoring** — perubahan terjadi di jendela yang terbuka dengan AutoSave aktif, sehingga rekan kerja melihatnya langsung dan tidak ada file terkunci.
+- 🎨 **Objek PowerPoint asli yang bisa diedit** — kotak, *textbox*, teks multi-warna, panah, tabel, dan grafik adalah objek Office sungguhan, bukan gambar.
+- ↩️ **Undo & jejak revisi asli** — edit Word memakai `UndoRecord` (satu `Ctrl+Z`) dan **Track Changes** resmi atas nama Anda.
+- 📬 **Outlook & Teams tanpa persetujuan admin** — Classic Outlook via COM; Teams via inspeksi jendela, *deep-link*, *webhook*, dan pembaca cache lokal *read-only*. Tanpa registrasi aplikasi Azure, tanpa OAuth.
+- ⚡ **Cepat dimulai** — *binary* lokal terpasang dan *virtual environment* Python 3.12 terisolasi (tanpa unduhan `npx`/`uvx` tiap peluncuran).
+- 🌐 **Satu installer, 17 agent** — mendeteksi dan menggabungkan konfigurasi tiap agent dengan aman.
+
+> **Catatan batasan (jujur)**
+> - Hanya Windows (COM). Perlu Office desktop; Office web / mobile tidak didukung.
+> - Tool Outlook butuh **Classic Outlook** (`OUTLOOK.EXE`). *New Outlook* (`olk.exe`) tidak punya COM API — kembali ke Classic lewat *toggle* "New Outlook".
+> - Teams tidak bisa mengirim pesan tanpa API yang disetujui admin: `teams_open_chat` hanya mengisi chat dan **Anda menekan Enter**; pengiriman otomatis memakai *Workflow webhook*.
+> - Pembaca cache Teams bersifat *best-effort* dan *read-only*: mengambil potongan teks yang terbaca, bukan API chat terstruktur.
 
 ---
 
-## 🏗️ Arsitektur Sistem
+## 🧩 Modul
+
+| Modul | Aplikasi | Tools | Unggulan |
+| :--- | :--- | :---: | :--- |
+| `excel-live` | Excel | **64** | Workbook SharePoint terbuka, rumus & diagnostik, PivotTable, Power Query, Data Model/DAX, grafik, *conditional formatting*, VBA, *screenshot* sheet |
+| `word-live` | Word | **120** | Edit langsung, Track Changes asli, undo satu langkah, komentar berutas, tabel, persamaan, diagnostik layout |
+| `pptx-live` | PowerPoint | **75** | 37 tool COM live termasuk *native builder* (`add_shape`, `add_textbox`, `add_table`, `add_chart`, `add_line`, `batch_build`, `get_shape_details`, duplikasi slide/pewarisan layout) |
+| `outlook-live` | Outlook (Classic) | **8** | Akun, inbox/folder, cari, baca, draf & balasan (tidak pernah kirim otomatis), kalender dengan `happening_now`, draf rapat |
+| `teams-live` | Teams | **6** | **Deteksi status rapat**, *webhook* Adaptive Card, *deep-link* chat/rapat, pencarian cache lokal |
+
+Dokumentasi per modul: [`servers/outlook-mcp-live`](./servers/outlook-mcp-live/README.md) · [`servers/teams-mcp-live`](./servers/teams-mcp-live/README.md)
+
+---
+
+## 🏗️ Arsitektur
 
 ```mermaid
 flowchart LR
-  subgraph Agents["🤖 17 AI Coding Agent yang Didukung"]
+  subgraph Agents["🤖 17 AI coding agent"]
     A1["Antigravity · Claude Code · Codex"]
     A2["Cursor · Windsurf · VS Code · Kiro"]
     A3["jcode · omp · pi · opencode · Gemini CLI"]
   end
-
-  subgraph Transport["🔌 Dual Transport"]
-    T1["stdio (Default · <100ms)"]
-    T2["Streamable HTTP /mcp (Anti-Sandbox)"]
+  subgraph Transport["🔌 Transport"]
+    T1["stdio (default)"]
+    T2["Streamable HTTP /mcp (cadangan)"]
   end
-
-  subgraph Servers["⚙️ microsoft-office-mcp (259 Tools)"]
-    S1["excel-live (64 tools)"]
-    S2["word-live (120 tools)"]
-    S3["pptx-live (75 tools · 12 Native Builder)"]
-    S4["outlook-live & teams-live (Roadmap)"]
+  subgraph Servers["⚙️ microsoft-office-mcp"]
+    S1["excel-live"]
+    S2["word-live"]
+    S3["pptx-live"]
+    S4["outlook-live"]
+    S5["teams-live"]
   end
-
-  subgraph Desktop["🖥️ Office Desktop Live + SharePoint"]
-    D1["Excel · Word · PowerPoint Desktop"]
-    D2["☁️ SharePoint / OneDrive AutoSave"]
+  subgraph Desktop["🖥️ Aplikasi Windows yang terbuka"]
+    D1["Excel · Word · PowerPoint · Classic Outlook · Teams"]
+    D2["☁️ SharePoint / OneDrive / Microsoft 365"]
   end
-
   Agents --> Transport --> Servers --> D1 --> D2
 ```
 
 ---
 
-## ⚡ Instalasi 1-Klik Universal (Windows 10 / 11)
+## ⚡ Instalasi (Windows 10 / 11)
 
-> **Prasyarat:** Windows 10/11 + Microsoft Office Desktop (2016 / 2019 / 2021 / Microsoft 365). `install.ps1` otomatis memasang `Node.js` dan `uv` jika belum ada.
+> **Prasyarat:** Windows 10/11 dan Office desktop (2016+ / Microsoft 365). `install.ps1` memasang `Node.js` dan `uv` bila belum ada dan membutuhkan akses internet.
 
 ```powershell
 git clone https://github.com/FattahPradiptaK/microsoft-office-mcp.git C:\GitHub\microsoft-office-mcp
@@ -86,156 +103,177 @@ cd C:\GitHub\microsoft-office-mcp
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-### Opsi Tambahan Installer
+Installer membangun *runtime*, mendaftarkan kelima server ke setiap agent yang terdeteksi (*safe merge*, cadangan `.bak-msoffice-mcp`), lalu menjalankan *handshake* JSON-RPC ke tiap server dan melaporkan total tool.
+
+### Opsi
 
 ```powershell
-# 1. Deteksi otomatis SEMUA AI agent yang terpasang di PC Anda (default):
-.\install.ps1
-
-# 2. Atur nama & inisial penulis untuk Tracked Changes Word:
-.\install.ps1 -Author "Fattah Pradipta Kumara" -Initials "FPK"
-
-# 3. Pilih client tertentu (pisahkan dengan koma) atau SEMUA 17 client:
-.\install.ps1 -Client "antigravity,claude-code,codex,cursor,jcode"
-.\install.ps1 -Client all
+.\install.ps1                                             # deteksi otomatis agent terpasang (default)
+.\install.ps1 -Author "Nama Anda" -Initials "NA"          # nama untuk Track Changes Word
+.\install.ps1 -Client "antigravity,claude-code,codex"     # agent tertentu (pisahkan koma)
+.\install.ps1 -Client all                                 # seluruh 17 agent
+.\scripts\print-config.ps1 -Client cursor                 # cetak konfigurasi siap tempel
+.\uninstall.ps1 -Client all                               # hapus entri (MCP lain tidak disentuh)
 ```
 
----
-
-## 🤖 Panduan Step-by-Step untuk Setiap AI Coding Agent
-
-Klik nama *agent* di bawah untuk melihat lokasi file konfigurasi, format, dan cara aktivasi lengkapnya. *(Atau jalankan `.\scripts\print-config.ps1 -Client <nama>` untuk mencetak konfigurasi siap salin!)*
-
-<details>
-<summary><strong>1. Google Antigravity</strong> — <code>~/.gemini/config/mcp_config.json</code> (JSON · <code>mcpServers</code>)</summary>
-
-1. Jalankan `.\install.ps1 -Client antigravity` (atau `-Client auto`).
-2. Di Antigravity, buka **Additional Options (`...`) > MCP Servers** lalu klik **Refresh** (atau *restart* Antigravity).
-3. Mendukung `stdio` (default) maupun Streamable HTTP (`http://127.0.0.1:8765-8767/mcp`).
-
-</details>
-
-<details>
-<summary><strong>2. Claude Code (CLI)</strong> — <code>~/.claude.json</code> (lewat <code>claude mcp add --scope user</code>)</summary>
-
-1. Jalankan `.\install.ps1 -Client claude-code` — otomatis menjalankan `claude mcp add --scope user` untuk `excel-live`, `word-live`, dan `pptx-live`.
-2. Cek di terminal: `claude mcp list`
-3. Buka sesi `claude` baru dan langsung perintahkan untuk membaca/mengedit Office yang terbuka.
-
-</details>
-
-<details>
-<summary><strong>3. Claude Desktop</strong> — <code>%APPDATA%\Claude\claude_desktop_config.json</code> (JSON · <code>mcpServers</code>)</summary>
-
-1. Jalankan `.\install.ps1 -Client claude-desktop`.
-2. Tutup total Claude Desktop dari *system tray* lalu buka kembali.
-3. Klik ikon **🔌 Tools / Connectors** di kotak chat untuk memastikan `excel-live`, `word-live`, dan `pptx-live` aktif. *(Catatan: Claude Desktop hanya memakai `stdio`).*
-
-</details>
-
-<details>
-<summary><strong>4. OpenAI Codex (CLI &amp; IDE)</strong> — <code>~/.codex/config.toml</code> (TOML · <code>[mcp_servers.*]</code>)</summary>
-
-1. Jalankan `.\install.ps1 -Client codex` — otomatis menambahkan blok `[mcp_servers.excel-live]`, `[mcp_servers.word-live]`, dan `[mcp_servers.pptx-live]` dengan `startup_timeout_sec = 60` dan `tool_timeout_sec = 300`.
-2. Cek di terminal: `codex mcp list`
-3. *Restart* sesi Codex / ekstensi IDE Anda.
-
-</details>
-
-<details>
-<summary><strong>5. Cursor</strong> — <code>~/.cursor/mcp.json</code> (JSON · <code>mcpServers</code>)</summary>
-
-1. Jalankan `.\install.ps1 -Client cursor`.
-2. Buka **Cursor Settings (`Ctrl+Shift+J`) > Features > MCP** lalu klik **Refresh**.
-
-</details>
-
-<details>
-<summary><strong>6. Windsurf (Codeium)</strong> — <code>~/.codeium/windsurf/mcp_config.json</code> (JSON · <code>mcpServers</code>)</summary>
-
-1. Jalankan `.\install.ps1 -Client windsurf`.
-2. Buka panel **Cascade** > ikon **MCP Servers** > **Refresh**. *(Pada mode HTTP, Windsurf otomatis memakai kunci `serverUrl`).*
-
-</details>
-
-<details>
-<summary><strong>7. VS Code + GitHub Copilot &amp; Copilot CLI</strong> — <code>%APPDATA%\Code\User\mcp.json</code> &amp; <code>~/.copilot/mcp-config.json</code></summary>
-
-- **VS Code Copilot:** Jalankan `.\install.ps1 -Client vscode` (menulis kunci `"servers"` dengan `"type": "stdio"`), lalu muat ulang VS Code (`Ctrl+Shift+P` → `Developer: Reload Window`).
-- **GitHub Copilot CLI:** Jalankan `.\install.ps1 -Client copilot-cli` (menulis `~/.copilot/mcp-config.json` dengan `"type": "local"` dan `"tools": ["*"]`).
-
-</details>
-
-<details>
-<summary><strong>8. Gemini CLI &amp; Qwen Code</strong> — <code>~/.gemini/settings.json</code> &amp; <code>~/.qwen/settings.json</code></summary>
-
-1. Jalankan `.\install.ps1 -Client gemini-cli` atau `-Client qwen-code`.
-2. *Restart* CLI `gemini` / `qwen` dan ketik `/mcp` untuk memastikan ketiga server terhubung.
-
-</details>
-
-<details>
-<summary><strong>9. Kiro, Cline, &amp; Roo Code</strong> — <code>~/.kiro/settings/mcp.json</code> &amp; VS Code <code>globalStorage</code></summary>
-
-- **Kiro:** `.\install.ps1 -Client kiro`
-- **Cline:** `.\install.ps1 -Client cline`
-- **Roo Code:** `.\install.ps1 -Client roo-code`
-
-</details>
-
-<details>
-<summary><strong>10. opencode</strong> — <code>~/.config/opencode/opencode.json</code> (JSON · <code>mcp</code>)</summary>
-
-1. Jalankan `.\install.ps1 -Client opencode` — otomatis menulis entri `"mcp"` dengan `"type": "local"` dan `"command": ["..."]`.
-2. *Restart* `opencode`.
-
-</details>
-
-<details>
-<summary><strong>11. jcode</strong> — <code>~/.jcode/mcp.json</code> (JSON · <code>servers</code> / <code>mcpServers</code> · <code>stdio</code>)</summary>
-
-1. Jalankan `.\install.ps1 -Client jcode` — otomatis mendeteksi apakah `~/.jcode/mcp.json` Anda memakai `"servers"` atau `"mcpServers"` dan menggabungkannya dengan aman.
-2. *Restart* `jcode` (menggunakan transport `stdio` cepat).
-
-</details>
-
-<details>
-<summary><strong>12. Oh My Pi (<code>omp</code>) &amp; Pi coding agent (<code>pi</code>)</strong> — <code>~/.omp/agent/mcp.json</code> &amp; <code>~/.pi/agent/mcp.json</code></summary>
-
-- **Oh My Pi (`omp`):** Jalankan `.\install.ps1 -Client omp`.
-- **Pi (`pi`):** Jalankan `.\install.ps1 -Client pi` (pastikan `pi-mcp-adapter` sudah terpasang lewat `pi install npm:pi-mcp-adapter`). Ketik `/mcp` di Pi untuk memverifikasi.
-
-</details>
+Kunci client: `antigravity`, `claude-code`, `claude-desktop`, `codex`, `cursor`, `windsurf`, `vscode`, `copilot-cli`, `gemini-cli`, `qwen-code`, `kiro`, `cline`, `roo-code`, `opencode`, `jcode`, `omp`, `pi`.
 
 ---
 
-## 🛡️ Jembatan HTTP Desktop Anti-Sandbox (Opsional)
+## 🤖 Panduan per agent
 
-Jika ada *AI client* yang berjalan di dalam *sandbox* terisolasi sehingga tidak bisa melihat jendela Office yang terbuka, aktifkan mode **Streamable HTTP (`/mcp`)** langsung dari sesi Windows utama Anda:
+Klik nama agent untuk membuka. Setelah instalasi, **muat ulang daftar MCP agent atau restart agent**.
+
+<details>
+<summary><strong>Google Antigravity</strong> — <code>~/.gemini/config/mcp_config.json</code></summary>
+
+1. `.\install.ps1 -Client antigravity`
+2. **Additional Options (`...`) → MCP Servers → Refresh** (atau restart).
+3. Mendukung `stdio` dan Streamable HTTP.
+
+</details>
+
+<details>
+<summary><strong>Claude Code (CLI)</strong> — lewat <code>claude mcp add --scope user</code></summary>
+
+1. `.\install.ps1 -Client claude-code` (menjalankan `claude mcp add` untuk tiap server).
+2. Cek: `claude mcp list`
+3. Mulai sesi `claude` baru.
+
+</details>
+
+<details>
+<summary><strong>Claude Desktop</strong> — <code>%APPDATA%\Claude\claude_desktop_config.json</code></summary>
+
+1. `.\install.ps1 -Client claude-desktop`
+2. Tutup total Claude Desktop (system tray) lalu buka lagi.
+3. Periksa ikon tools/connectors. Hanya `stdio`.
+
+</details>
+
+<details>
+<summary><strong>OpenAI Codex (CLI &amp; IDE)</strong> — <code>~/.codex/config.toml</code></summary>
+
+1. `.\install.ps1 -Client codex` (menambah blok `[mcp_servers.*]` dengan *timeout* longgar).
+2. Cek: `codex mcp list`
+3. Restart sesi Codex / ekstensi IDE.
+
+</details>
+
+<details>
+<summary><strong>Cursor</strong> — <code>~/.cursor/mcp.json</code></summary>
+
+1. `.\install.ps1 -Client cursor`
+2. **Cursor Settings → Features → MCP** → refresh.
+
+</details>
+
+<details>
+<summary><strong>Windsurf</strong> — <code>~/.codeium/windsurf/mcp_config.json</code></summary>
+
+1. `.\install.ps1 -Client windsurf`
+2. Panel Cascade → ikon MCP → refresh. (Mode HTTP memakai `serverUrl`.)
+
+</details>
+
+<details>
+<summary><strong>VS Code + Copilot / Copilot CLI</strong> — <code>%APPDATA%\Code\User\mcp.json</code> · <code>~/.copilot/mcp-config.json</code></summary>
+
+- VS Code: `.\install.ps1 -Client vscode`, lalu **Developer: Reload Window**.
+- Copilot CLI: `.\install.ps1 -Client copilot-cli`.
+
+</details>
+
+<details>
+<summary><strong>Gemini CLI &amp; Qwen Code</strong> — <code>~/.gemini/settings.json</code> · <code>~/.qwen/settings.json</code></summary>
+
+1. `.\install.ps1 -Client gemini-cli` atau `-Client qwen-code`
+2. Restart CLI lalu jalankan `/mcp`.
+
+</details>
+
+<details>
+<summary><strong>Kiro, Cline, Roo Code</strong></summary>
+
+- Kiro: `.\install.ps1 -Client kiro` (`~/.kiro/settings/mcp.json`)
+- Cline: `.\install.ps1 -Client cline` (`globalStorage` VS Code)
+- Roo Code: `.\install.ps1 -Client roo-code` (`globalStorage` VS Code)
+
+</details>
+
+<details>
+<summary><strong>opencode</strong> — <code>~/.config/opencode/opencode.json</code></summary>
+
+1. `.\install.ps1 -Client opencode` (menulis entri `mcp` dengan `type: local`).
+2. Restart `opencode`.
+
+</details>
+
+<details>
+<summary><strong>jcode</strong> — <code>~/.jcode/mcp.json</code></summary>
+
+1. `.\install.ps1 -Client jcode` (mendeteksi `servers` vs `mcpServers`, entri lama dipertahankan).
+2. Restart `jcode`. Hanya `stdio`.
+
+</details>
+
+<details>
+<summary><strong>Oh My Pi (<code>omp</code>) &amp; Pi (<code>pi</code>)</strong> — <code>~/.omp/agent/mcp.json</code> · <code>~/.pi/agent/mcp.json</code></summary>
+
+- omp: `.\install.ps1 -Client omp`
+- pi: `.\install.ps1 -Client pi` — butuh `pi install npm:pi-mcp-adapter`; jalankan `/mcp` untuk verifikasi.
+
+</details>
+
+---
+
+## 🛡️ Jembatan HTTP (cadangan)
+
+Jika sebuah agent menjalankan MCP host di sesi yang tidak bisa melihat jendela Office Anda, jalankan server di sesi interaktif Anda dan sambungkan lewat Streamable HTTP:
 
 ```powershell
-cd C:\GitHub\microsoft-office-mcp
 .\scripts\switch-transport.ps1 -Mode http -Client auto
-.\scripts\start-http-bridge.ps1
-```
-
-Untuk menghentikan jembatan HTTP atau kembali ke mode `stdio`:
-```powershell
+.\scripts\start-http-bridge.ps1        # 8765 excel · 8766 word · 8767 pptx · 8768 outlook · 8769 teams
+# ... nanti
 .\scripts\stop-http-bridge.ps1
 .\scripts\switch-transport.ps1 -Mode stdio -Client auto
 ```
 
----
-
-## 🗺️ Peta Pengembangan (Roadmap)
-
-- [x] **Tahap 1:** Excel Live (`64` tools), Word Live (`120` tools), PowerPoint Live Enhanced (`75` tools dengan 12 *native editable builder tools*), &amp; Auto-Installer 17 AI Agent.
-- [ ] **Tahap 2 (`outlook-live`):** Otomasi Live Outlook Desktop COM (`Outlook.Application`) — triase *inbox*, draf email, lampiran, jadwal kalender &amp; undangan rapat (`:8768/mcp`).
-- [ ] **Tahap 3 (`teams-live`):** Integrasi Microsoft Teams — konteks *channel*/chat, *Adaptive Cards*, sinkronisasi *action items* rapat (`:8769/mcp`).
+Semua port hanya terikat ke `127.0.0.1`.
 
 ---
 
-## 👤 Pembuat &amp; Lisensi
+## 🔐 Keamanan & privasi
 
-**Dibuat &amp; Dikelola oleh Fattah Pradipta Kumara** · Berlisensi [MIT](./LICENSE).  
-Dibangun di atas dan memperluas fondasi *open-source* dari [`sbroenne/mcp-server-excel`](https://github.com/sbroenne/mcp-server-excel), [`ykarapazar/word-mcp-live`](https://github.com/ykarapazar/word-mcp-live), dan [`ykarapazar/pptx-mcp-live`](https://github.com/ykarapazar/pptx-mcp-live).
+- Server berjalan **lokal** dan hanya berbicara dengan aplikasi desktop Anda; proyek ini tidak mengunggah apa pun.
+- Draf dan balasan Outlook **tidak pernah dikirim otomatis**; *deep-link* chat Teams tidak pernah kirim otomatis.
+- Memberi agent kendali COM atas Office itu kuat: tinjau perubahan, aktifkan AutoSave/riwayat versi, dan waspadai *prompt* serta dokumen yang tidak tepercaya.
+- Penggabungan konfigurasi installer membuat cadangan `*.bak-msoffice-mcp` di samping tiap file yang diubah.
+
+---
+
+## 🧪 Verifikasi
+
+```powershell
+.\servers\word-mcp-live\.venv\Scripts\python.exe .\scripts\verify_all.py
+```
+
+Menjalankan `initialize → tools/list` ke kelima server dan mencetak total tool.
+
+---
+
+## 🗺️ Roadmap
+
+- [x] Server live Excel, Word, PowerPoint dengan *native builder* PowerPoint
+- [x] Server COM Outlook (Classic) dan server Teams tanpa persetujuan admin
+- [x] Auto-installer 17 agent, dokumentasi dwibahasa
+- [ ] Mode Microsoft Graph opsional untuk New Outlook / chat Teams penuh (butuh persetujuan tenant)
+- [ ] Alur lintas aplikasi (mis. rentang Excel → grafik PowerPoint → draf Outlook)
+
+---
+
+## 👤 Pembuat & lisensi
+
+**Fattah Pradipta Kumara** · [MIT](./LICENSE)
+
+Dibangun di atas dan memperluas [`sbroenne/mcp-server-excel`](https://github.com/sbroenne/mcp-server-excel), [`ykarapazar/word-mcp-live`](https://github.com/ykarapazar/word-mcp-live), dan [`ykarapazar/pptx-mcp-live`](https://github.com/ykarapazar/pptx-mcp-live) (MIT).
