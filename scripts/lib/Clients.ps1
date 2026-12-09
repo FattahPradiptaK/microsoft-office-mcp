@@ -102,18 +102,27 @@ function Get-AuthorInitials([string]$Author) {
     return "AI"
 }
 
-function Get-ServerDefinitions([string]$RepoRoot, [string]$Author, [string]$Initials) {
+function Get-ServerDefinitions([string]$RepoRoot, [string]$Author, [string]$Initials, [string]$Profile = "full") {
+    if ($Profile -notin @("full", "live")) {
+        throw "Unknown profile '$Profile'. Valid: full, live"
+    }
     $excel = Get-ChildItem (Join-Path $RepoRoot "servers\excel-mcp\node_modules\@sbroenne") -Recurse -Filter "mcp-excel.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
     if (-not $excel) { throw "mcp-excel.exe not found. Run install.ps1 first." }
+    $wordEnv = [ordered]@{ MCP_AUTHOR = $Author; MCP_AUTHOR_INITIALS = $Initials; PYTHONUTF8 = "1" }
+    $pptxEnv = [ordered]@{ MCP_AUTHOR = $Author; MCP_AUTHOR_INITIALS = $Initials; PYTHONUTF8 = "1" }
+    if ($Profile -eq "live") {
+        $wordEnv["MCP_LIVE_ONLY"] = "1"
+        $pptxEnv["MCP_LIVE_ONLY"] = "1"
+    }
     return [ordered]@{
         "excel-live" = [ordered]@{ command = $excel.FullName; args = @(); env = [ordered]@{} }
         "word-live"  = [ordered]@{
             command = (Join-Path $RepoRoot "servers\word-mcp-live\.venv\Scripts\word-mcp-live.exe"); args = @()
-            env = [ordered]@{ MCP_AUTHOR = $Author; MCP_AUTHOR_INITIALS = $Initials; PYTHONUTF8 = "1" }
+            env = $wordEnv
         }
         "pptx-live"  = [ordered]@{
             command = (Join-Path $RepoRoot "servers\pptx-mcp-live\.venv\Scripts\ppt_mcp_server.exe"); args = @()
-            env = [ordered]@{ MCP_AUTHOR = $Author; MCP_AUTHOR_INITIALS = $Initials; PYTHONUTF8 = "1" }
+            env = $pptxEnv
         }
         "outlook-live" = [ordered]@{
             command = (Join-Path $RepoRoot "servers\outlook-mcp-live\.venv\Scripts\outlook-mcp-live.exe"); args = @()

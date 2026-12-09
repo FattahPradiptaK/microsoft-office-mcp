@@ -161,11 +161,43 @@ def find_document(app, filename: str = None):
 
 
 @contextmanager
+def suppress_screen_updating(app):
+    """Temporarily disable Word screen updating during a block of COM mutations.
+
+    Saves ``app.ScreenUpdating``, sets it to ``False`` when enabled, and
+    restores the previous state in ``finally`` followed by ``app.ScreenRefresh()``
+    if screen updating was re-enabled. Degrades gracefully if Word does not
+    expose these members or disconnects mid-call.
+    """
+    prev = None
+    try:
+        prev = app.ScreenUpdating
+        if prev:
+            app.ScreenUpdating = False
+    except Exception:
+        prev = None
+    try:
+        yield
+    finally:
+        if prev:
+            try:
+                app.ScreenUpdating = prev
+            except Exception:
+                pass
+            try:
+                app.ScreenRefresh()
+            except Exception:
+                pass
+
+
+@contextmanager
 def undo_record(app, name: str, doc=None):
     """Wrap a block of COM mutations in a single Word UndoRecord.
 
     Groups all changes into one Ctrl+Z entry in Word's undo stack.
     The undo record name appears in Edit > Undo and in the undo history.
+    Suppresses screen updating for the duration of the block to avoid UI
+    flicker and speed up multi-step mutations.
     Degrades gracefully on Word 2007 or earlier (no UndoRecord support).
 
     Args:
@@ -177,42 +209,43 @@ def undo_record(app, name: str, doc=None):
         with undo_record(app, "MCP: Insert Text"):
             doc.Range(0, 0).InsertBefore("Hello")
     """
-    # UndoRecord groups edits only on the ActiveDocument's undo stack; when the
-    # target doc is not active, each COM edit lands as its own undo entry.
-    prev = None
-    if doc is not None:
+    with suppress_screen_updating(app):
+        # UndoRecord groups edits only on the ActiveDocument's undo stack; when the
+        # target doc is not active, each COM edit lands as its own undo entry.
+        prev = None
+        if doc is not None:
+            try:
+                active = app.ActiveDocument
+                if active.FullName != doc.FullName:
+                    prev = active
+                    doc.Activate()
+            except Exception:
+                prev = None
+        rec = None
         try:
-            active = app.ActiveDocument
-            if active.FullName != doc.FullName:
-                prev = active
-                doc.Activate()
+            rec = app.UndoRecord
+            # Clean up stale undo record from a previous crash/interrupted session
+            if rec.IsRecordingCustomRecord:
+                try:
+                    rec.EndCustomRecord()
+                except Exception:
+                    pass
+            rec.StartCustomRecord(name[:64])
         except Exception:
-            prev = None
-    rec = None
-    try:
-        rec = app.UndoRecord
-        # Clean up stale undo record from a previous crash/interrupted session
-        if rec.IsRecordingCustomRecord:
-            try:
-                rec.EndCustomRecord()
-            except Exception:
-                pass
-        rec.StartCustomRecord(name[:64])
-    except Exception:
-        rec = None  # Word 2007 or earlier — proceed without
-    try:
-        yield
-    finally:
-        if rec is not None:
-            try:
-                rec.EndCustomRecord()
-            except Exception:
-                pass
-        if prev is not None:
-            try:
-                prev.Activate()
-            except Exception:
-                pass
+            rec = None  # Word 2007 or earlier — proceed without
+        try:
+            yield
+        finally:
+            if rec is not None:
+                try:
+                    rec.EndCustomRecord()
+                except Exception:
+                    pass
+            if prev is not None:
+                try:
+                    prev.Activate()
+                except Exception:
+                    pass
 
 
 def set_author(app, name: str, initials: str = None):

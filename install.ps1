@@ -6,7 +6,7 @@
     Outlook Classic, and Microsoft Teams). Builds isolated local runtimes (Node native
     binary + Python 3.12 uv virtual environments), auto-detects installed AI coding agents
     (Antigravity, Claude Code, Claude Desktop, OpenAI Codex, Cursor, Windsurf, VS Code Copilot,
-    Gemini CLI, Qwen Code, Kiro, Cline, Roo Code, opencode, jcode, omp, pi), and verifies all 273 tools.
+    Gemini CLI, Qwen Code, Kiro, Cline, Roo Code, opencode, jcode, omp, pi), and verifies all tools across full/live profiles.
 #>
 param(
     [string]$Author = $env:USERNAME,
@@ -14,6 +14,8 @@ param(
     [string]$Client = "auto",
     [ValidateSet("stdio", "http")]
     [string]$Transport = "stdio",
+    [ValidateSet("full", "live")]
+    [string]$Profile = "full",
     [switch]$SkipVerify
 )
 
@@ -28,7 +30,7 @@ if ([string]::IsNullOrWhiteSpace($Initials)) {
 Write-Host "==================================================================" -ForegroundColor Cyan
 Write-Host " microsoft-office-mcp Installer — by Fattah Pradipta Kumara" -ForegroundColor Cyan
 Write-Host " Repo Root : $RepoRoot"
-Write-Host " Author    : $Author ($Initials) | Client: $Client | Mode: $Transport"
+Write-Host " Author    : $Author ($Initials) | Client: $Client | Mode: $Transport | Profile: $Profile"
 Write-Host "==================================================================" -ForegroundColor Cyan
 
 # 1. Check / Install Prerequisites (Node.js + uv)
@@ -90,12 +92,15 @@ uv pip install --python $teamsPy -e "$RepoRoot\servers\teams-mcp-live"
 
 # 4. Register in Client MCP Configuration(s) (Safe Merge — preserves other MCP servers!)
 Write-Host "[4/4] Mendaftarkan konfigurasi MCP (safe merge)..." -ForegroundColor Cyan
-& "$RepoRoot\scripts\switch-transport.ps1" -Mode $Transport -Client $Client -Author $Author -Initials $Initials
+& "$RepoRoot\scripts\switch-transport.ps1" -Mode $Transport -Client $Client -Author $Author -Initials $Initials -Profile $Profile
 
 # 5. End-to-End Handshake Verification
 if (-not $SkipVerify -and $Transport -eq "stdio") {
-    Write-Host "`nMenjalankan verifikasi handshake JSON-RPC (273 tools)..." -ForegroundColor Cyan
-    & $wordPy "$RepoRoot\scripts\verify_all.py"
+    Write-Host "`nMenjalankan verifikasi handshake JSON-RPC (profile: $Profile)..." -ForegroundColor Cyan
+    & $wordPy "$RepoRoot\scripts\verify_all.py" --profile $Profile
+    if ($LASTEXITCODE -ne 0) {
+        throw "Verifikasi handshake MCP gagal (exit code $LASTEXITCODE)."
+    }
 }
 
 Write-Host "`n==================================================================" -ForegroundColor Green

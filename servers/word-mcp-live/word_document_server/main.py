@@ -161,8 +161,30 @@ def setup_logging(debug_mode):
 mcp = FastMCP("Word Document Server", version=__version__)
 
 
+def _is_live_only() -> bool:
+    """Return True when MCP_LIVE_ONLY requests live-only tool registration."""
+    return os.getenv("MCP_LIVE_ONLY", "").strip().lower() in ("1", "true", "yes")
+
+
 def register_tools():
-    """Register all tools with the MCP server using FastMCP decorators."""
+    """Register tools with the MCP server using FastMCP decorators.
+
+    When ``MCP_LIVE_ONLY`` is truthy (``1``, ``true``, ``yes``), skips the
+    closed-file ``python-docx`` tools and registers only ``word_live_*`` and
+    ``word_screen_capture``.
+    """
+    live_only = _is_live_only()
+    if live_only:
+        print("MCP_LIVE_ONLY enabled: registering live tools only", file=sys.stderr)
+    else:
+        _register_closed_document_tools()
+    _register_live_tools()
+    if not live_only:
+        _register_closed_layout_and_protection_tools()
+
+
+def _register_closed_document_tools():
+    """Register closed-file python-docx document, content, format, comment, and revision tools."""
     
     # Document tools (create, copy, info, etc.)
     @mcp.tool(
@@ -961,6 +983,9 @@ def register_tools():
         Optionally filter by author or specific change IDs."""
         return tracked_changes_tools.reject_tracked_changes(filename, author, change_ids)
 
+
+def _register_live_tools():
+    """Register live Word COM/JXA tools and screen capture."""
     # --- Live editing tools (Windows or macOS, requires Word running) ---
 
     @mcp.tool(
@@ -1822,6 +1847,9 @@ def register_tools():
             filename, text, font_size, font_color, rotation, section_index,
         )
 
+
+def _register_closed_layout_and_protection_tools():
+    """Register closed-file python-docx layout, TOC, merge, and protection tools."""
     # --- Layout, header/footer, spacing, bookmark, watermark tools ---
 
     @mcp.tool(

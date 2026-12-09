@@ -13,12 +13,12 @@
 </p>
 
 <p>
-  <img src="https://img.shields.io/badge/MCP_Tools-273_Siap-1E8E5A?style=flat-square" alt="273 Tools">
+  <img src="https://img.shields.io/badge/MCP_Tools-279_Full_(168_Live)-1E8E5A?style=flat-square" alt="279 Full / 168 Live Tools">
   <img src="https://img.shields.io/badge/Excel-64_Tools-217346?style=flat-square&logo=microsoftexcel&logoColor=white" alt="Excel">
-  <img src="https://img.shields.io/badge/Word-120_Tools-2B579A?style=flat-square&logo=microsoftword&logoColor=white" alt="Word">
-  <img src="https://img.shields.io/badge/PowerPoint-75_Tools-D24726?style=flat-square&logo=microsoftpowerpoint&logoColor=white" alt="PowerPoint">
-  <img src="https://img.shields.io/badge/Outlook-8_Tools-0078D4?style=flat-square&logo=microsoftoutlook&logoColor=white" alt="Outlook">
-  <img src="https://img.shields.io/badge/Teams-6_Tools-6264A7?style=flat-square&logo=microsoftteams&logoColor=white" alt="Teams">
+  <img src="https://img.shields.io/badge/Word-120_Full_(45_Live)-2B579A?style=flat-square&logo=microsoftword&logoColor=white" alt="Word">
+  <img src="https://img.shields.io/badge/PowerPoint-76_Full_(40_Live)-D24726?style=flat-square&logo=microsoftpowerpoint&logoColor=white" alt="PowerPoint">
+  <img src="https://img.shields.io/badge/Outlook-12_Tools-0078D4?style=flat-square&logo=microsoftoutlook&logoColor=white" alt="Outlook">
+  <img src="https://img.shields.io/badge/Teams-7_Tools-6264A7?style=flat-square&logo=microsoftteams&logoColor=white" alt="Teams">
 </p>
 <p>
   <a href="https://github.com/FattahPradiptaK/microsoft-office-mcp/releases"><img src="https://img.shields.io/github/v/release/FattahPradiptaK/microsoft-office-mcp?style=flat-square&color=0B5EA8" alt="Release"></a>
@@ -63,13 +63,14 @@ Banyak MCP Office hanya mengedit **file tertutup di disk** — yang bentrok deng
 <a id="modules"></a>
 ## 🧩 Modul
 
-| Modul | Aplikasi | Tools | Unggulan |
-| :--- | :--- | :---: | :--- |
-| `excel-live` | Excel | **64** | Workbook SharePoint terbuka, rumus & diagnostik, PivotTable, Power Query, Data Model/DAX, grafik, *conditional formatting*, VBA, *screenshot* sheet |
-| `word-live` | Word | **120** | Edit langsung, Track Changes asli, undo satu langkah, komentar berutas, tabel, persamaan, diagnostik layout |
-| `pptx-live` | PowerPoint | **75** | 37 tool COM live termasuk *native builder* (`add_shape`, `add_textbox`, `add_table`, `add_chart`, `add_line`, `batch_build`, `get_shape_details`, duplikasi slide/pewarisan layout) |
-| `outlook-live` | Outlook (Classic) | **8** | Akun, inbox/folder, cari, baca, draf & balasan (tidak pernah kirim otomatis), kalender dengan `happening_now`, draf rapat |
-| `teams-live` | Teams | **6** | **Deteksi status rapat**, *webhook* Adaptive Card, *deep-link* chat/rapat, pencarian cache lokal |
+| Modul | Aplikasi | Full | Live (`-Profile live`) | Unggulan |
+| :--- | :--- | :---: | :---: | :--- |
+| `excel-live` | Excel | **64** | **64** | Workbook SharePoint terbuka, rumus & diagnostik, PivotTable, Power Query, Data Model/DAX, grafik, *conditional formatting*, VBA, *screenshot* sheet |
+| `word-live` | Word | **120** | **45** | Edit langsung dengan supresi `ScreenUpdating` & `UndoRecord`, Track Changes asli, komentar berutas, tabel, persamaan, diagnostik layout (45 tool COM live + 75 `python-docx`) |
+| `pptx-live` | PowerPoint | **76** | **40** | 39 tool COM live (executor STA COM khusus, *fallback* ROT/SharePoint) + `get_server_info`: *native builder* (`add_shape`, `add_textbox`, `add_table`, `add_chart`, `add_line`, `batch_build`, `list_layouts`, `get_shape_details`, duplikasi slide/pewarisan layout) |
+| `outlook-live` | Outlook (Classic) | **12** | **12** | STA COM + baca/cari cepat via MAPI `GetTable`, `list_folders`, `save_attachments`, `mark_read`, `move_email`, draf & balasan dengan *fallback* `mailto:` (tidak pernah kirim otomatis), kalender (`happening_now`), draf rapat |
+| `teams-live` | Teams | **7** | **7** | Eksekusi *async*, **deteksi status rapat**, *webhook* Adaptive Card, *deep-link* chat/rapat, pencarian cache Teams v2 (UTF-8 + UTF-16LE + LevelDB Snappy) & `teams_list_recent_chats` |
+| **Total** | | **279** | **168** | `-Profile full` (default) mendaftarkan semua tool; `-Profile live` (`MCP_LIVE_ONLY=1`) hanya memuat tool COM live untuk Word & PowerPoint |
 
 Dokumentasi per modul: [`servers/outlook-mcp-live`](./servers/outlook-mcp-live/README.md) · [`servers/teams-mcp-live`](./servers/teams-mcp-live/README.md)
 
@@ -134,18 +135,24 @@ cd C:\GitHub\microsoft-office-mcp
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-Installer membangun *runtime*, mendaftarkan kelima server ke setiap agent yang terdeteksi (*safe merge*, cadangan `.bak-msoffice-mcp`), lalu menjalankan *handshake* JSON-RPC ke tiap server dan melaporkan total tool (harapan: **273**).
+Installer membangun *runtime*, mendaftarkan kelima server ke setiap agent yang terdeteksi (*safe merge*, cadangan `.bak-msoffice-mcp`), lalu menjalankan *handshake* JSON-RPC ke tiap server dan melaporkan total tool (harapan: **279** pada profil `full`, **168** pada profil `live`).
 
 ### Opsi
 
 ```powershell
-.\install.ps1                                             # deteksi otomatis agent terpasang (default)
-.\install.ps1 -Author "Nama Anda" -Initials "NA"          # nama untuk Track Changes Word
-.\install.ps1 -Client "antigravity,claude-code,codex"     # agent tertentu (pisahkan koma)
-.\install.ps1 -Client all                                 # seluruh 17 agent
-.\scripts\print-config.ps1 -Client cursor                 # cetak konfigurasi siap tempel
-.\uninstall.ps1 -Client all                               # hapus entri (MCP lain tidak disentuh)
+.\install.ps1                                                   # deteksi otomatis agent terpasang (default: profil full, 279 tools)
+.\install.ps1 -Profile live                                     # profil ringkas khusus COM live untuk Word & PowerPoint (168 tools)
+.\install.ps1 -Author "Nama Anda" -Initials "NA"                # nama untuk Track Changes Word
+.\install.ps1 -Client "antigravity,claude-code,codex"           # agent tertentu (pisahkan koma)
+.\install.ps1 -Client all                                       # seluruh 17 agent
+.\scripts\switch-transport.ps1 -Mode stdio -Profile live        # ganti profil full/live pada agent yang sudah terpasang
+.\scripts\print-config.ps1 -Client cursor                       # cetak konfigurasi siap tempel (mendukung -Profile live)
+.\uninstall.ps1 -Client all                                     # hapus entri (MCP lain tidak disentuh)
 ```
+
+> **Memilih profil (`-Profile full|live`)**
+> - **`full` (default, 279 tools):** mendaftarkan semua tool COM live ditambah tool file tertutup `python-docx` (75) dan `python-pptx` (36).
+> - **`live` (168 tools):** menyetel `MCP_LIVE_ONLY=1` untuk `word-live` (45 tools) dan `pptx-live` (40 tools), sehingga konteks tool lebih ringkas dan agent tidak salah memilih tool file tertutup pada dokumen SharePoint/OneDrive yang terbuka.
 
 Kunci client: `antigravity`, `claude-code`, `claude-desktop`, `codex`, `cursor`, `windsurf`, `vscode`, `copilot-cli`, `gemini-cli`, `qwen-code`, `kiro`, `cline`, `roo-code`, `opencode`, `jcode`, `omp`, `pi`.
 
@@ -275,8 +282,8 @@ Klik nama agent untuk membuka. Setelah instalasi, **muat ulang daftar MCP agent 
 Jika sebuah agent menjalankan MCP host di sesi yang tidak bisa melihat jendela Office Anda, jalankan server di sesi interaktif Anda dan sambungkan lewat Streamable HTTP:
 
 ```powershell
-.\scripts\switch-transport.ps1 -Mode http -Client auto
-.\scripts\start-http-bridge.ps1        # 8765 excel · 8766 word · 8767 pptx · 8768 outlook · 8769 teams
+.\scripts\switch-transport.ps1 -Mode http -Client auto   # tambah -Profile live untuk mode ringkas
+.\scripts\start-http-bridge.ps1                          # 8765 excel · 8766 word · 8767 pptx · 8768 outlook · 8769 teams (mendukung -Profile live)
 # ... nanti
 .\scripts\stop-http-bridge.ps1
 .\scripts\switch-transport.ps1 -Mode stdio -Client auto
@@ -334,7 +341,7 @@ Masih bermasalah? Jalankan `.\servers\word-mcp-live\.venv\Scripts\python.exe .\s
 .\servers\word-mcp-live\.venv\Scripts\python.exe .\scripts\verify_all.py
 ```
 
-Menjalankan `initialize → tools/list` ke kelima server dan mencetak total tool.
+Menjalankan `initialize → tools/list` ke kelima server pada profil **`full`** (**279 tools**) dan **`live`** (**168 tools**) serta mencetak jumlah tool per server dan total (gunakan `--profile full` atau `--profile live` untuk menguji satu profil).
 
 ---
 

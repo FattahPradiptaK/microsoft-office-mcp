@@ -13,12 +13,12 @@
 </p>
 
 <p>
-  <img src="https://img.shields.io/badge/MCP_Tools-273_Ready-1E8E5A?style=flat-square" alt="273 Tools">
+  <img src="https://img.shields.io/badge/MCP_Tools-279_Full_(168_Live)-1E8E5A?style=flat-square" alt="279 Full / 168 Live Tools">
   <img src="https://img.shields.io/badge/Excel-64_Tools-217346?style=flat-square&logo=microsoftexcel&logoColor=white" alt="Excel">
-  <img src="https://img.shields.io/badge/Word-120_Tools-2B579A?style=flat-square&logo=microsoftword&logoColor=white" alt="Word">
-  <img src="https://img.shields.io/badge/PowerPoint-75_Tools-D24726?style=flat-square&logo=microsoftpowerpoint&logoColor=white" alt="PowerPoint">
-  <img src="https://img.shields.io/badge/Outlook-8_Tools-0078D4?style=flat-square&logo=microsoftoutlook&logoColor=white" alt="Outlook">
-  <img src="https://img.shields.io/badge/Teams-6_Tools-6264A7?style=flat-square&logo=microsoftteams&logoColor=white" alt="Teams">
+  <img src="https://img.shields.io/badge/Word-120_Full_(45_Live)-2B579A?style=flat-square&logo=microsoftword&logoColor=white" alt="Word">
+  <img src="https://img.shields.io/badge/PowerPoint-76_Full_(40_Live)-D24726?style=flat-square&logo=microsoftpowerpoint&logoColor=white" alt="PowerPoint">
+  <img src="https://img.shields.io/badge/Outlook-12_Tools-0078D4?style=flat-square&logo=microsoftoutlook&logoColor=white" alt="Outlook">
+  <img src="https://img.shields.io/badge/Teams-7_Tools-6264A7?style=flat-square&logo=microsoftteams&logoColor=white" alt="Teams">
 </p>
 <p>
   <a href="https://github.com/FattahPradiptaK/microsoft-office-mcp/releases"><img src="https://img.shields.io/github/v/release/FattahPradiptaK/microsoft-office-mcp?style=flat-square&color=0B5EA8" alt="Release"></a>
@@ -63,13 +63,14 @@ Many Office MCP servers edit **closed files on disk** — which collides with Sh
 <a id="modules"></a>
 ## 🧩 Modules
 
-| Module | App | Tools | Highlights |
-| :--- | :--- | :---: | :--- |
-| `excel-live` | Excel | **64** | Open SharePoint workbooks, formulas & diagnostics, PivotTables, Power Query, Data Model/DAX, charts, conditional formatting, VBA, sheet screenshots |
-| `word-live` | Word | **120** | In-place editing, native Track Changes, single-step undo, threaded comments, tables, equations, layout diagnostics |
-| `pptx-live` | PowerPoint | **75** | 37 live COM tools incl. a native builder (`add_shape`, `add_textbox`, `add_table`, `add_chart`, `add_line`, `batch_build`, `get_shape_details`, slide duplication/layout inheritance) |
-| `outlook-live` | Outlook (Classic) | **8** | Accounts, inbox/folders, search, read, draft & reply (never auto-send), calendar with `happening_now`, meeting drafts |
-| `teams-live` | Teams | **6** | **Meeting-status detection**, Adaptive Card webhook, chat/meeting deep-links, local-cache search |
+| Module | App | Full | Live (`-Profile live`) | Highlights |
+| :--- | :--- | :---: | :---: | :--- |
+| `excel-live` | Excel | **64** | **64** | Open SharePoint workbooks, formulas & diagnostics, PivotTables, Power Query, Data Model/DAX, charts, conditional formatting, VBA, sheet screenshots |
+| `word-live` | Word | **120** | **45** | In-place editing with `ScreenUpdating` suppression & `UndoRecord`, native Track Changes, threaded comments, tables, equations, layout diagnostics (45 live COM tools + 75 `python-docx`) |
+| `pptx-live` | PowerPoint | **76** | **40** | 39 live COM tools (dedicated STA COM executor, ROT/SharePoint fallback) + `get_server_info`: native builder (`add_shape`, `add_textbox`, `add_table`, `add_chart`, `add_line`, `batch_build`, `list_layouts`, `get_shape_details`, slide duplication/layout inheritance) |
+| `outlook-live` | Outlook (Classic) | **12** | **12** | STA COM + fast MAPI `GetTable` listing/search, `list_folders`, `save_attachments`, `mark_read`, `move_email`, draft & reply with `mailto:` fallback (never auto-send), calendar (`happening_now`), meeting drafts |
+| `teams-live` | Teams | **7** | **7** | Async execution, **meeting-status detection**, Adaptive Card webhook, chat/meeting deep-links, local Teams v2 cache search (UTF-8 + UTF-16LE + Snappy LevelDB) & `teams_list_recent_chats` |
+| **Total** | | **279** | **168** | `-Profile full` (default) registers all tools; `-Profile live` (`MCP_LIVE_ONLY=1`) keeps only live COM tools for Word & PowerPoint |
 
 Per-module docs: [`servers/outlook-mcp-live`](./servers/outlook-mcp-live/README.md) · [`servers/teams-mcp-live`](./servers/teams-mcp-live/README.md)
 
@@ -134,18 +135,24 @@ cd C:\GitHub\microsoft-office-mcp
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-The installer builds the runtimes, registers all five servers in every detected agent (safe merge, `.bak-msoffice-mcp` backups), then runs a JSON-RPC handshake against each server and reports the total tool count (expected: **273**).
+The installer builds the runtimes, registers all five servers in every detected agent (safe merge, `.bak-msoffice-mcp` backups), then runs a JSON-RPC handshake against each server and reports the total tool count (expected: **279** in `full` profile, **168** in `live` profile).
 
 ### Options
 
 ```powershell
-.\install.ps1                                             # auto-detect installed agents (default)
-.\install.ps1 -Author "Your Name" -Initials "YN"          # name used for Word Track Changes
-.\install.ps1 -Client "antigravity,claude-code,codex"     # specific agents (comma-separated)
-.\install.ps1 -Client all                                 # all 17 supported agents
-.\scripts\print-config.ps1 -Client cursor                 # print a ready-to-paste config
-.\uninstall.ps1 -Client all                               # remove entries (other MCP servers untouched)
+.\install.ps1                                                   # auto-detect installed agents (default: full profile, 279 tools)
+.\install.ps1 -Profile live                                     # lean live-COM-only profile for Word & PowerPoint (168 tools)
+.\install.ps1 -Author "Your Name" -Initials "YN"                # name used for Word Track Changes
+.\install.ps1 -Client "antigravity,claude-code,codex"           # specific agents (comma-separated)
+.\install.ps1 -Client all                                       # all 17 supported agents
+.\scripts\switch-transport.ps1 -Mode stdio -Profile live        # switch already-configured agents between full & live profiles
+.\scripts\print-config.ps1 -Client cursor                       # print a ready-to-paste config (supports -Profile live)
+.\uninstall.ps1 -Client all                                     # remove entries (other MCP servers untouched)
 ```
+
+> **Choosing a profile (`-Profile full|live`)**
+> - **`full` (default, 279 tools):** registers all live COM tools plus offline `python-docx` (75) and `python-pptx` (36) tools.
+> - **`live` (168 tools):** sets `MCP_LIVE_ONLY=1` for `word-live` (45 tools) and `pptx-live` (40 tools), reducing tool-schema overhead and preventing agents from accidentally choosing closed-file tools on open SharePoint/OneDrive documents.
 
 Supported client keys: `antigravity`, `claude-code`, `claude-desktop`, `codex`, `cursor`, `windsurf`, `vscode`, `copilot-cli`, `gemini-cli`, `qwen-code`, `kiro`, `cline`, `roo-code`, `opencode`, `jcode`, `omp`, `pi`.
 
@@ -275,8 +282,8 @@ Click an agent to expand. After installing, **reload the agent's MCP list or res
 If an agent runs its MCP host in a session that cannot see your open Office windows, run the servers in your interactive session and connect over Streamable HTTP:
 
 ```powershell
-.\scripts\switch-transport.ps1 -Mode http -Client auto
-.\scripts\start-http-bridge.ps1        # 8765 excel · 8766 word · 8767 pptx · 8768 outlook · 8769 teams
+.\scripts\switch-transport.ps1 -Mode http -Client auto   # add -Profile live for lean live-only mode
+.\scripts\start-http-bridge.ps1                          # 8765 excel · 8766 word · 8767 pptx · 8768 outlook · 8769 teams (supports -Profile live)
 # ... later
 .\scripts\stop-http-bridge.ps1
 .\scripts\switch-transport.ps1 -Mode stdio -Client auto
@@ -334,7 +341,7 @@ Still stuck? Run `.\servers\word-mcp-live\.venv\Scripts\python.exe .\scripts\ver
 .\servers\word-mcp-live\.venv\Scripts\python.exe .\scripts\verify_all.py
 ```
 
-Runs `initialize → tools/list` against all five servers and prints the total tool count.
+Runs `initialize → tools/list` against all five servers in both **`full`** (**279 tools**) and **`live`** (**168 tools**) profiles and prints per-server and total tool counts (use `--profile full` or `--profile live` to test a single profile).
 
 ---
 

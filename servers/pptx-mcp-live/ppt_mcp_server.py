@@ -28,12 +28,15 @@ from tools import (
     register_live_builder_tools,
 )
 
+_LIVE_ONLY = os.environ.get("MCP_LIVE_ONLY", "").strip().lower() in ("1", "true", "yes")
+
 # Install locked-file detection hook for python-pptx
-try:
-    from utils.path_utils import install_pptx_path_hook
-    install_pptx_path_hook()
-except Exception:
-    pass
+if not _LIVE_ONLY:
+    try:
+        from utils.path_utils import install_pptx_path_hook
+        install_pptx_path_hook()
+    except Exception:
+        pass
 
 # Initialize the FastMCP server
 app = FastMCP(
@@ -238,104 +241,104 @@ def open_presentation_wrapper(original_func):
         return result
     return wrapper
 
-# Register all tool modules
-register_presentation_tools(
-    app, 
-    presentations, 
-    get_current_presentation_id, 
-    get_template_search_directories
-)
+# Register offline python-pptx tool modules unless MCP_LIVE_ONLY is enabled
+if not _LIVE_ONLY:
+    register_presentation_tools(
+        app, 
+        presentations, 
+        get_current_presentation_id, 
+        get_template_search_directories
+    )
 
-register_content_tools(
-    app,
-    presentations,
-    get_current_presentation_id,
-    validate_parameters,
-    is_positive,
-    is_non_negative,
-    is_in_range,
-    is_valid_rgb
-)
+    register_content_tools(
+        app,
+        presentations,
+        get_current_presentation_id,
+        validate_parameters,
+        is_positive,
+        is_non_negative,
+        is_in_range,
+        is_valid_rgb
+    )
 
-register_structural_tools(
-    app,
-    presentations,
-    get_current_presentation_id,
-    validate_parameters,
-    is_positive,
-    is_non_negative,
-    is_in_range,
-    is_valid_rgb,
-    add_shape_direct
-)
+    register_structural_tools(
+        app,
+        presentations,
+        get_current_presentation_id,
+        validate_parameters,
+        is_positive,
+        is_non_negative,
+        is_in_range,
+        is_valid_rgb,
+        add_shape_direct
+    )
 
-register_professional_tools(
-    app,
-    presentations,
-    get_current_presentation_id
-)
+    register_professional_tools(
+        app,
+        presentations,
+        get_current_presentation_id
+    )
 
-register_template_tools(
-    app,
-    presentations,
-    get_current_presentation_id
-)
+    register_template_tools(
+        app,
+        presentations,
+        get_current_presentation_id
+    )
 
-register_hyperlink_tools(
-    app,
-    presentations,
-    get_current_presentation_id,
-    validate_parameters,
-    is_positive,
-    is_non_negative,
-    is_in_range,
-    is_valid_rgb
-)
+    register_hyperlink_tools(
+        app,
+        presentations,
+        get_current_presentation_id,
+        validate_parameters,
+        is_positive,
+        is_non_negative,
+        is_in_range,
+        is_valid_rgb
+    )
 
-register_chart_tools(
-    app,
-    presentations,
-    get_current_presentation_id,
-    validate_parameters,
-    is_positive,
-    is_non_negative,
-    is_in_range,
-    is_valid_rgb
-)
+    register_chart_tools(
+        app,
+        presentations,
+        get_current_presentation_id,
+        validate_parameters,
+        is_positive,
+        is_non_negative,
+        is_in_range,
+        is_valid_rgb
+    )
 
+    register_connector_tools(
+        app,
+        presentations,
+        get_current_presentation_id,
+        validate_parameters,
+        is_positive,
+        is_non_negative,
+        is_in_range,
+        is_valid_rgb
+    )
 
-register_connector_tools(
-    app,
-    presentations,
-    get_current_presentation_id,
-    validate_parameters,
-    is_positive,
-    is_non_negative,
-    is_in_range,
-    is_valid_rgb
-)
+    register_master_tools(
+        app,
+        presentations,
+        get_current_presentation_id,
+        validate_parameters,
+        is_positive,
+        is_non_negative,
+        is_in_range,
+        is_valid_rgb
+    )
 
-register_master_tools(
-    app,
-    presentations,
-    get_current_presentation_id,
-    validate_parameters,
-    is_positive,
-    is_non_negative,
-    is_in_range,
-    is_valid_rgb
-)
-
-register_transition_tools(
-    app,
-    presentations,
-    get_current_presentation_id,
-    validate_parameters,
-    is_positive,
-    is_non_negative,
-    is_in_range,
-    is_valid_rgb
-)
+    register_transition_tools(
+        app,
+        presentations,
+        get_current_presentation_id,
+        validate_parameters,
+        is_positive,
+        is_non_negative,
+        is_in_range,
+        is_valid_rgb
+    )
 
 # ---- COM Live Tools (Windows only) ----
 register_live_read_tools(app)
@@ -347,39 +350,40 @@ register_live_builder_tools(app)
 
 # ---- Additional Utility Tools ----
 
-@app.tool()
-def list_presentations() -> Dict:
-    """List all loaded presentations."""
-    return {
-        "presentations": [
-            {
-                "id": pres_id,
-                "slide_count": len(pres.slides),
-                "is_current": pres_id == current_presentation_id
-            }
-            for pres_id, pres in presentations.items()
-        ],
-        "current_presentation_id": current_presentation_id,
-        "total_presentations": len(presentations)
-    }
-
-@app.tool()
-def switch_presentation(presentation_id: str) -> Dict:
-    """Switch to a different loaded presentation."""
-    if presentation_id not in presentations:
+if not _LIVE_ONLY:
+    @app.tool()
+    def list_presentations() -> Dict:
+        """List all loaded presentations."""
         return {
-            "error": f"Presentation '{presentation_id}' not found. Available presentations: {list(presentations.keys())}"
+            "presentations": [
+                {
+                    "id": pres_id,
+                    "slide_count": len(pres.slides),
+                    "is_current": pres_id == current_presentation_id
+                }
+                for pres_id, pres in presentations.items()
+            ],
+            "current_presentation_id": current_presentation_id,
+            "total_presentations": len(presentations)
         }
-    
-    global current_presentation_id
-    old_id = current_presentation_id
-    current_presentation_id = presentation_id
-    
-    return {
-        "message": f"Switched from presentation '{old_id}' to '{presentation_id}'",
-        "previous_presentation_id": old_id,
-        "current_presentation_id": current_presentation_id
-    }
+
+    @app.tool()
+    def switch_presentation(presentation_id: str) -> Dict:
+        """Switch to a different loaded presentation."""
+        if presentation_id not in presentations:
+            return {
+                "error": f"Presentation '{presentation_id}' not found. Available presentations: {list(presentations.keys())}"
+            }
+        
+        global current_presentation_id
+        old_id = current_presentation_id
+        current_presentation_id = presentation_id
+        
+        return {
+            "message": f"Switched from presentation '{old_id}' to '{presentation_id}'",
+            "previous_presentation_id": old_id,
+            "current_presentation_id": current_presentation_id
+        }
 
 @app.tool()
 def get_server_info() -> Dict:
@@ -387,6 +391,7 @@ def get_server_info() -> Dict:
     return {
         "name": "PowerPoint MCP Server - Enhanced Edition",
         "version": "2.1.0",
+        "live_only": _LIVE_ONLY,
         "total_tools": len(app._tool_manager._tools),
         "loaded_presentations": len(presentations),
         "current_presentation": current_presentation_id,

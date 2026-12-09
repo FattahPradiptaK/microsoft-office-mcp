@@ -11,12 +11,16 @@ These provide capabilities that python-pptx CANNOT do:
 """
 import json
 import sys
-from typing import Optional, List, Dict
+from typing import Any, Dict, List, Optional
+
+from core import ppt_com
 
 
 def _hex_to_rgb_int(hex_color: str) -> int:
-    """Convert '#RRGGBB' to COM RGB integer (BGR order for VBA)."""
-    h = hex_color.lstrip("#")
+    """Convert '#RRGGBB' (or '#RGB') to COM RGB integer (BGR order for VBA)."""
+    h = hex_color.strip().lstrip("#")
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
     r, g, b = int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
     return r + (g << 8) + (b << 16)
 
@@ -28,6 +32,234 @@ def _get_shape(slide, shape_index: int):
     return slide.Shapes(shape_index)
 
 
+def apply_shape_effects(
+    shape,
+    *,
+    shadow: Optional[Any] = None,
+    glow: Optional[Dict[str, Any]] = None,
+    reflection: Optional[Any] = None,
+    soft_edge: Optional[Any] = None,
+    fill: Optional[Dict[str, Any]] = None,
+    line: Optional[Dict[str, Any]] = None,
+    three_d: Optional[Dict[str, Any]] = None,
+) -> List[str]:
+    """Apply shadow, glow, reflection, soft edge, fill, line, and 3D effects to a COM Shape."""
+    applied: List[str] = []
+
+    if shadow is not None:
+        s = shape.Shadow
+        if isinstance(shadow, bool):
+            s.Visible = -1 if shadow else 0
+            if shadow:
+                s.Blur = 6.0
+                s.OffsetX = 0.0
+                s.OffsetY = 2.0
+                s.ForeColor.RGB = _hex_to_rgb_int("#0D2B4E")
+                s.Transparency = 0.88
+        elif isinstance(shadow, dict):
+            if shadow.get("visible") is not None:
+                s.Visible = -1 if shadow["visible"] else 0  # msoTrue/msoFalse
+            if shadow.get("blur") is not None:
+                s.Blur = shadow["blur"]
+            if shadow.get("offset_x") is not None:
+                s.OffsetX = shadow["offset_x"]
+            if shadow.get("offset_y") is not None:
+                s.OffsetY = shadow["offset_y"]
+            if shadow.get("color") is not None:
+                s.ForeColor.RGB = _hex_to_rgb_int(shadow["color"])
+            if shadow.get("transparency") is not None:
+                s.Transparency = shadow["transparency"]
+        applied.append("shadow")
+
+    if glow is not None:
+        g = shape.Glow
+        if glow.get("radius") is not None:
+            g.Radius = glow["radius"]
+        if glow.get("color") is not None:
+            g.Color.RGB = _hex_to_rgb_int(glow["color"])
+        if glow.get("transparency") is not None:
+            g.Color.Transparency = glow["transparency"]
+        applied.append("glow")
+
+    if reflection is not None:
+        if isinstance(reflection, int):
+            shape.Reflection.Type = reflection
+        elif isinstance(reflection, dict) and reflection.get("type") is not None:
+            shape.Reflection.Type = reflection["type"]
+        applied.append("reflection")
+
+    if soft_edge is not None:
+        if isinstance(soft_edge, (int, float)):
+            shape.SoftEdge.Radius = float(soft_edge)
+        elif isinstance(soft_edge, dict) and soft_edge.get("radius") is not None:
+            shape.SoftEdge.Radius = soft_edge["radius"]
+        applied.append("soft_edge")
+
+    if fill is not None:
+        f = shape.Fill
+        fill_type = str(fill.get("type", "solid")).lower()
+        if fill_type in ("none", "transparent") or fill.get("visible") is False:
+            f.Visible = 0
+        elif fill_type == "background":
+            f.Visible = -1
+            f.Background()
+        elif fill_type == "gradient":
+            direction = str(fill.get("direction", "horizontal")).lower()
+            style_map = {
+                "vertical": 1,
+                "top_to_bottom": 1,
+                "horizontal": 2,
+                "left_to_right": 2,
+                "diagonal_up": 3,
+                "diagonal_down": 4,
+            }
+            f.Visible = -1
+            f.TwoColorGradient(style_map.get(direction, 2), 1)
+            f.ForeColor.RGB = _hex_to_rgb_int(fill.get("color1", "#0D2B4E"))
+            f.BackColor.RGB = _hex_to_rgb_int(fill.get("color2", "#0B5EA8"))
+            if fill.get("transparency") is not None:
+                f.Transparency = float(fill["transparency"])
+        else:
+            f.Visible = -1
+            f.Solid()
+            if fill.get("color") is not None:
+                f.ForeColor.RGB = _hex_to_rgb_int(fill["color"])
+            if fill.get("transparency") is not None:
+                f.Transparency = fill["transparency"]
+        applied.append("fill")
+
+    if line is not None:
+        ln = shape.Line
+        color = line.get("color")
+        weight = line.get("weight")
+        if (
+            line.get("visible") is False
+            or (isinstance(color, str) and color.strip().lower() in ("none", "transparent", ""))
+            or (weight is not None and float(weight) <= 0)
+        ):
+            ln.Visible = 0
+        else:
+            ln.Visible = -1
+            if color is not None:
+                ln.ForeColor.RGB = _hex_to_rgb_int(color)
+            if weight is not None:
+                ln.Weight = weight
+            if line.get("dash_style") is not None:
+                ds_map = {
+                    "solid": 1,
+                    "square_dot": 2,
+                    "dot": 3,
+                    "dash": 4,
+                    "dash_dot": 5,
+                    "long_dash": 7,
+                    "long_dash_dot": 8,
+                }
+                ln.DashStyle = ds_map.get(str(line["dash_style"]).lower(), 1)
+            if line.get("transparency") is not None:
+                ln.Transparency = float(line["transparency"])
+        applied.append("line")
+
+    if three_d is not None:
+        td = shape.ThreeD
+        if three_d.get("rotation_x") is not None:
+            td.RotationX = three_d["rotation_x"]
+        if three_d.get("rotation_y") is not None:
+            td.RotationY = three_d["rotation_y"]
+        if three_d.get("rotation_z") is not None:
+            td.RotationZ = three_d["rotation_z"]
+        if three_d.get("bevel_top") is not None:
+            td.BevelTopType = three_d["bevel_top"]
+        if three_d.get("depth") is not None:
+            td.Depth = three_d["depth"]
+        if three_d.get("material") is not None:
+            td.PresetMaterial = three_d["material"]
+        if three_d.get("lighting") is not None:
+            td.PresetLightingDirection = three_d["lighting"]
+        applied.append("three_d")
+
+    return applied
+
+
+def apply_shape_arrange(
+    slide,
+    operation: str,
+    shape_indices: Optional[List[int]] = None,
+    shape_names: Optional[List[str]] = None,
+    relative_to_slide: bool = True,
+    group_name: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Arrange shapes on a COM slide by 1-based indices or shape names."""
+    resolved_shapes = []
+    if shape_indices:
+        for idx in shape_indices:
+            idx_int = int(idx)
+            if idx_int < 1 or idx_int > slide.Shapes.Count:
+                raise ValueError(f"shape_index {idx} out of range (1-{slide.Shapes.Count})")
+            resolved_shapes.append(slide.Shapes(idx_int))
+    elif shape_names:
+        by_name = {slide.Shapes(i).Name: slide.Shapes(i) for i in range(1, slide.Shapes.Count + 1)}
+        for nm in shape_names:
+            if nm not in by_name:
+                raise ValueError(f"Shape '{nm}' not found. Available: {list(by_name.keys())}")
+            resolved_shapes.append(by_name[nm])
+    else:
+        raise ValueError("Provide shape_indices or shape_names")
+
+    if not resolved_shapes:
+        raise ValueError("No target shapes specified")
+
+    resolved_names = [sh.Name for sh in resolved_shapes]
+    rel = -1 if relative_to_slide else 0  # msoTrue / msoFalse
+    op = str(operation).lower().strip()
+    result_info: Dict[str, Any] = {"operation": op}
+    if shape_indices is not None:
+        result_info["shape_indices"] = shape_indices
+    if shape_names is not None:
+        result_info["shape_names"] = shape_names
+
+    if op == "group":
+        if len(resolved_shapes) < 2:
+            raise ValueError("Need at least 2 shapes to group")
+        sr = slide.Shapes.Range(resolved_names)
+        grp = sr.Group()
+        if group_name:
+            grp.Name = str(group_name)
+        result_info["group_name"] = grp.Name
+    elif op == "ungroup":
+        resolved_shapes[0].Ungroup()
+    elif op.startswith("align_"):
+        align_map = {
+            "align_left": 0, "align_center": 1, "align_right": 2,
+            "align_top": 3, "align_middle": 4, "align_bottom": 5,
+        }
+        if op not in align_map:
+            raise ValueError(f"Unknown align operation: {op}")
+        sr = slide.Shapes.Range(resolved_names)
+        sr.Align(align_map[op], rel)
+    elif op == "distribute_h":
+        sr = slide.Shapes.Range(resolved_names)
+        sr.Distribute(0, rel)  # msoDistributeHorizontally=0
+    elif op == "distribute_v":
+        sr = slide.Shapes.Range(resolved_names)
+        sr.Distribute(1, rel)  # msoDistributeVertically=1
+    elif op in ("bring_front", "send_back", "bring_forward", "send_backward"):
+        z_map = {"bring_front": 0, "send_back": 1, "bring_forward": 2, "send_backward": 3}
+        z_cmd = z_map[op]
+        for sh in resolved_shapes:
+            sh.ZOrder(z_cmd)
+    elif op == "duplicate":
+        for sh in resolved_shapes:
+            sh.Duplicate()
+    elif op in ("flip_h", "flip_v"):
+        flip_cmd = 0 if op == "flip_h" else 1
+        for sh in resolved_shapes:
+            sh.Flip(flip_cmd)
+    else:
+        raise ValueError(f"Unknown operation: {op}")
+
+    return result_info
+
+
 def register_live_format_tools(app):
     """Register 7 format tools with the FastMCP app."""
 
@@ -35,6 +267,7 @@ def register_live_format_tools(app):
     # 16. ppt_live_format_picture
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_format_picture(
         slide_index: int,
         shape_index: int,
@@ -69,9 +302,8 @@ def register_live_format_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
 
             if slide_index < 1 or slide_index > pres.Slides.Count:
                 return json.dumps({"error": f"slide_index {slide_index} out of range"})
@@ -122,12 +354,13 @@ def register_live_format_tools(app):
                 "applied": applied,
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 17. ppt_live_format_shape
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_format_shape(
         slide_index: int,
         shape_index: int,
@@ -158,102 +391,24 @@ def register_live_format_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
 
             if slide_index < 1 or slide_index > pres.Slides.Count:
                 return json.dumps({"error": f"slide_index {slide_index} out of range"})
 
             slide = pres.Slides(slide_index)
             shape = _get_shape(slide, shape_index)
-            applied = []
-
-            # Shadow
-            if shadow is not None:
-                s = shape.Shadow
-                if shadow.get("visible") is not None:
-                    s.Visible = -1 if shadow["visible"] else 0  # msoTrue/msoFalse
-                if shadow.get("blur") is not None:
-                    s.Blur = shadow["blur"]
-                if shadow.get("offset_x") is not None:
-                    s.OffsetX = shadow["offset_x"]
-                if shadow.get("offset_y") is not None:
-                    s.OffsetY = shadow["offset_y"]
-                if shadow.get("color") is not None:
-                    s.ForeColor.RGB = _hex_to_rgb_int(shadow["color"])
-                if shadow.get("transparency") is not None:
-                    s.Transparency = shadow["transparency"]
-                applied.append("shadow")
-
-            # Glow
-            if glow is not None:
-                g = shape.Glow
-                if glow.get("radius") is not None:
-                    g.Radius = glow["radius"]
-                if glow.get("color") is not None:
-                    g.Color.RGB = _hex_to_rgb_int(glow["color"])
-                if glow.get("transparency") is not None:
-                    g.Color.Transparency = glow["transparency"]
-                applied.append("glow")
-
-            # Reflection
-            if reflection is not None:
-                if reflection.get("type") is not None:
-                    shape.Reflection.Type = reflection["type"]
-                applied.append("reflection")
-
-            # Soft Edge
-            if soft_edge is not None:
-                if soft_edge.get("radius") is not None:
-                    shape.SoftEdge.Radius = soft_edge["radius"]
-                applied.append("soft_edge")
-
-            # Fill
-            if fill is not None:
-                f = shape.Fill
-                fill_type = fill.get("type", "solid")
-                if fill_type == "none":
-                    f.Background()
-                else:
-                    f.Solid()
-                    if fill.get("color") is not None:
-                        f.ForeColor.RGB = _hex_to_rgb_int(fill["color"])
-                    if fill.get("transparency") is not None:
-                        f.Transparency = fill["transparency"]
-                applied.append("fill")
-
-            # Line
-            if line is not None:
-                ln = shape.Line
-                if line.get("color") is not None:
-                    ln.ForeColor.RGB = _hex_to_rgb_int(line["color"])
-                if line.get("weight") is not None:
-                    ln.Weight = line["weight"]
-                if line.get("dash_style") is not None:
-                    ds_map = {"solid": 1, "dash": 4, "dot": 3, "dash_dot": 5}
-                    ds = ds_map.get(line["dash_style"].lower(), 1)
-                    ln.DashStyle = ds
-                applied.append("line")
-
-            # 3D
-            if three_d is not None:
-                td = shape.ThreeD
-                if three_d.get("rotation_x") is not None:
-                    td.RotationX = three_d["rotation_x"]
-                if three_d.get("rotation_y") is not None:
-                    td.RotationY = three_d["rotation_y"]
-                if three_d.get("rotation_z") is not None:
-                    td.RotationZ = three_d["rotation_z"]
-                if three_d.get("bevel_top") is not None:
-                    td.BevelTopType = three_d["bevel_top"]
-                if three_d.get("depth") is not None:
-                    td.Depth = three_d["depth"]
-                if three_d.get("material") is not None:
-                    td.PresetMaterial = three_d["material"]
-                if three_d.get("lighting") is not None:
-                    td.PresetLightingDirection = three_d["lighting"]
-                applied.append("three_d")
+            applied = apply_shape_effects(
+                shape,
+                shadow=shadow,
+                glow=glow,
+                reflection=reflection,
+                soft_edge=soft_edge,
+                fill=fill,
+                line=line,
+                three_d=three_d,
+            )
 
             return json.dumps({
                 "slide_index": slide_index,
@@ -262,12 +417,13 @@ def register_live_format_tools(app):
                 "effects_applied": applied,
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 18. ppt_live_arrange_shapes
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_arrange_shapes(
         slide_index: int,
         shape_indices: list,
@@ -290,92 +446,29 @@ def register_live_format_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
 
             if slide_index < 1 or slide_index > pres.Slides.Count:
                 return json.dumps({"error": f"slide_index {slide_index} out of range"})
 
             slide = pres.Slides(slide_index)
-
-            # Validate indices
-            for idx in shape_indices:
-                if idx < 1 or idx > slide.Shapes.Count:
-                    return json.dumps({"error": f"shape_index {idx} out of range (1-{slide.Shapes.Count})"})
-
-            # Get shape names for Range
-            shape_names = [slide.Shapes(i).Name for i in shape_indices]
-            rel = -1 if relative_to_slide else 0  # msoTrue / msoFalse
-
-            op = operation.lower()
-            result_info = {"operation": op, "shape_indices": shape_indices}
-
-            if op == "group":
-                if len(shape_indices) < 2:
-                    return json.dumps({"error": "Need at least 2 shapes to group"})
-                sr = slide.Shapes.Range(shape_names)
-                grp = sr.Group()
-                result_info["group_name"] = grp.Name
-
-            elif op == "ungroup":
-                shape = slide.Shapes(shape_indices[0])
-                shape.Ungroup()
-
-            elif op.startswith("align_"):
-                # msoAlignLefts=0, Centers=1, Rights=2, Tops=3, Middles=4, Bottoms=5
-                align_map = {
-                    "align_left": 0, "align_center": 1, "align_right": 2,
-                    "align_top": 3, "align_middle": 4, "align_bottom": 5,
-                }
-                if op not in align_map:
-                    return json.dumps({"error": f"Unknown align operation: {op}"})
-                sr = slide.Shapes.Range(shape_names)
-                sr.Align(align_map[op], rel)
-
-            elif op == "distribute_h":
-                sr = slide.Shapes.Range(shape_names)
-                sr.Distribute(0, rel)  # msoDistributeHorizontally=0
-
-            elif op == "distribute_v":
-                sr = slide.Shapes.Range(shape_names)
-                sr.Distribute(1, rel)  # msoDistributeVertically=1
-
-            elif op == "bring_front":
-                for idx in shape_indices:
-                    slide.Shapes(idx).ZOrder(0)  # msoBringToFront
-            elif op == "send_back":
-                for idx in shape_indices:
-                    slide.Shapes(idx).ZOrder(1)  # msoSendToBack
-            elif op == "bring_forward":
-                for idx in shape_indices:
-                    slide.Shapes(idx).ZOrder(2)  # msoBringForward
-            elif op == "send_backward":
-                for idx in shape_indices:
-                    slide.Shapes(idx).ZOrder(3)  # msoSendBackward
-
-            elif op == "duplicate":
-                for idx in shape_indices:
-                    slide.Shapes(idx).Duplicate()
-
-            elif op == "flip_h":
-                for idx in shape_indices:
-                    slide.Shapes(idx).Flip(0)  # msoFlipHorizontal
-            elif op == "flip_v":
-                for idx in shape_indices:
-                    slide.Shapes(idx).Flip(1)  # msoFlipVertical
-
-            else:
-                return json.dumps({"error": f"Unknown operation: {op}"})
+            result_info = apply_shape_arrange(
+                slide,
+                operation=operation,
+                shape_indices=shape_indices,
+                relative_to_slide=relative_to_slide,
+            )
 
             return json.dumps(result_info, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 19. ppt_live_set_transition
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_set_transition(
         filename: Optional[str] = None,
         slide_index: Optional[int] = None,
@@ -400,9 +493,8 @@ def register_live_format_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
 
             # Effect mapping (ppEntryEffect constants)
             effect_map = {
@@ -444,12 +536,13 @@ def register_live_format_tools(app):
                 "duration": duration,
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 20. ppt_live_set_header_footer
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_set_header_footer(
         filename: Optional[str] = None,
         slide_index: Optional[int] = None,
@@ -478,9 +571,8 @@ def register_live_format_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
 
             start = slide_index if slide_index else 1
             end = (slide_index if slide_index else pres.Slides.Count) + 1
@@ -517,12 +609,13 @@ def register_live_format_tools(app):
                 },
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 21. ppt_live_manage_sections
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_manage_sections(
         operation: str,
         filename: Optional[str] = None,
@@ -545,9 +638,8 @@ def register_live_format_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
             sp = pres.SectionProperties
 
             op = operation.lower()
@@ -599,12 +691,13 @@ def register_live_format_tools(app):
                 return json.dumps({"error": f"Unknown operation '{op}'. Use: list, add, rename, delete"})
 
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 22. ppt_live_modify_table
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_modify_table(
         slide_index: int,
         shape_index: int,
@@ -631,9 +724,8 @@ def register_live_format_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
 
             if slide_index < 1 or slide_index > pres.Slides.Count:
                 return json.dumps({"error": f"slide_index {slide_index} out of range"})
@@ -689,4 +781,4 @@ def register_live_format_tools(app):
                 return json.dumps({"error": f"Unknown operation '{op}'. Use: add_row, delete_row, add_column, delete_column, merge_cells"})
 
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})

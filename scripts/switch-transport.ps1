@@ -3,7 +3,9 @@ param(
     [string]$Mode = "stdio",
     [string]$Client = "auto",
     [string]$Author = $env:USERNAME,
-    [string]$Initials = ""
+    [string]$Initials = "",
+    [ValidateSet("full", "live")]
+    [string]$Profile = "full"
 )
 
 $ErrorActionPreference = "Stop"
@@ -14,10 +16,10 @@ if ([string]::IsNullOrWhiteSpace($Initials)) {
     $Initials = Get-AuthorInitials $Author
 }
 
-$defs = Get-ServerDefinitions $RepoRoot $Author $Initials
+$defs = Get-ServerDefinitions $RepoRoot $Author $Initials $Profile
 $targets = Resolve-ClientList $Client
 
-Write-Host "Mendaftarkan Office Live MCP ($Mode) ke client: $($targets -join ', ')" -ForegroundColor Cyan
+Write-Host "Mendaftarkan Office Live MCP ($Mode, profile: $Profile) ke client: $($targets -join ', ')" -ForegroundColor Cyan
 foreach ($key in $targets) {
     try {
         Register-Client $key $defs $Mode

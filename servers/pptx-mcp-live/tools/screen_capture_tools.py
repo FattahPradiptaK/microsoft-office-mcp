@@ -8,6 +8,8 @@ import sys
 import tempfile
 from typing import Optional
 
+from core import ppt_com
+
 
 def _capture_window_to_png(hwnd: int) -> bytes:
     """Capture a window by HWND and return PNG bytes."""
@@ -56,6 +58,7 @@ def register_screen_capture_tools(app):
     """Register 1 screen capture tool with the FastMCP app."""
 
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_screen_capture(
         filename: Optional[str] = None,
         output_path: Optional[str] = None,
@@ -69,14 +72,13 @@ def register_screen_capture_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Screen capture is only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
             import win32gui
 
-            ppt = get_ppt_app()
+            ppt = ppt_com.get_ppt_app()
 
             # Activate the right window
             if filename:
-                pres = find_presentation(ppt, filename)
+                pres = ppt_com.find_presentation(ppt, filename)
                 try:
                     pres.Windows(1).Activate()
                 except Exception:
@@ -116,4 +118,4 @@ def register_screen_capture_tools(app):
                 "size_bytes": len(png_bytes),
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})

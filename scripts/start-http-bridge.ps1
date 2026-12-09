@@ -1,6 +1,8 @@
 param(
     [string]$Author = $env:USERNAME,
-    [string]$Initials = ""
+    [string]$Initials = "",
+    [ValidateSet("full", "live")]
+    [string]$Profile = "full"
 )
 
 $ErrorActionPreference = "Stop"
@@ -13,7 +15,12 @@ if ([string]::IsNullOrWhiteSpace($Initials)) {
     else { $Initials = "AI" }
 }
 
-Write-Host "Menyalakan Office Live Streamable-HTTP Bridge di sesi Desktop Windows..." -ForegroundColor Cyan
+$liveOnly = if ($Profile -eq "live") { "1" } else { "0" }
+$safeAuthor = $Author -replace "'", "''"
+$safeInitials = $Initials -replace "'", "''"
+$safeRepo = $RepoRoot -replace "'", "''"
+
+Write-Host "Menyalakan Office Live Streamable-HTTP Bridge (profile: $Profile) di sesi Desktop Windows..." -ForegroundColor Cyan
 
 # 1. Excel Live HTTP Proxy -> http://127.0.0.1:8765/mcp
 Start-Process -FilePath "$RepoRoot\servers\word-mcp-live\.venv\Scripts\python.exe" `
@@ -24,13 +31,13 @@ Start-Process -FilePath "$RepoRoot\servers\word-mcp-live\.venv\Scripts\python.ex
 # 2. Word Live HTTP -> http://127.0.0.1:8766/mcp
 $shellExe = if (Get-Command "pwsh.exe" -ErrorAction SilentlyContinue) { "pwsh.exe" } else { "powershell.exe" }
 Start-Process -FilePath $shellExe `
-    -ArgumentList "-NoProfile -Command `"`$env:MCP_TRANSPORT='streamable-http'; `$env:MCP_HOST='127.0.0.1'; `$env:MCP_PORT='8766'; `$env:MCP_PATH='/mcp'; `$env:MCP_AUTHOR='$Author'; `$env:MCP_AUTHOR_INITIALS='$Initials'; `$env:PYTHONUTF8='1'; & '$RepoRoot\servers\word-mcp-live\.venv\Scripts\word-mcp-live.exe'`"" `
+    -ArgumentList "-NoProfile -Command `"`$env:MCP_TRANSPORT='streamable-http'; `$env:MCP_HOST='127.0.0.1'; `$env:MCP_PORT='8766'; `$env:MCP_PATH='/mcp'; `$env:MCP_AUTHOR='$safeAuthor'; `$env:MCP_AUTHOR_INITIALS='$safeInitials'; `$env:PYTHONUTF8='1'; `$env:MCP_LIVE_ONLY='$liveOnly'; & '$safeRepo\servers\word-mcp-live\.venv\Scripts\word-mcp-live.exe'`"" `
     -WorkingDirectory "$RepoRoot\servers\word-mcp-live" `
     -WindowStyle Minimized
 
 # 3. PowerPoint Live HTTP -> http://127.0.0.1:8767/mcp
-Start-Process -FilePath "$RepoRoot\servers\pptx-mcp-live\.venv\Scripts\ppt_mcp_server.exe" `
-    -ArgumentList "--transport http --port 8767" `
+Start-Process -FilePath $shellExe `
+    -ArgumentList "-NoProfile -Command `"`$env:MCP_AUTHOR='$safeAuthor'; `$env:MCP_AUTHOR_INITIALS='$safeInitials'; `$env:PYTHONUTF8='1'; `$env:MCP_LIVE_ONLY='$liveOnly'; & '$safeRepo\servers\pptx-mcp-live\.venv\Scripts\ppt_mcp_server.exe' --transport http --port 8767`"" `
     -WorkingDirectory "$RepoRoot\servers\pptx-mcp-live" `
     -WindowStyle Minimized
 

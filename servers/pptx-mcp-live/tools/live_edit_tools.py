@@ -7,6 +7,8 @@ import os
 import sys
 from typing import Optional
 
+from core import ppt_com
+
 DEFAULT_AUTHOR = os.environ.get("MCP_AUTHOR", "Author")
 DEFAULT_INITIALS = os.environ.get("MCP_AUTHOR_INITIALS", "")
 
@@ -18,6 +20,7 @@ def register_live_edit_tools(app):
     # 8. ppt_live_insert_text
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_insert_text(
         slide_index: int,
         text: str,
@@ -39,9 +42,8 @@ def register_live_edit_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
 
             if slide_index < 1 or slide_index > pres.Slides.Count:
                 return json.dumps({"error": f"slide_index {slide_index} out of range (1-{pres.Slides.Count})"})
@@ -83,12 +85,13 @@ def register_live_edit_tools(app):
                 "new_text": shape.TextFrame.TextRange.Text[:200],
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 9. ppt_live_replace_text
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_replace_text(
         old_text: str,
         new_text: str,
@@ -108,9 +111,8 @@ def register_live_edit_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
 
             replacements = 0
             start = slide_index if slide_index else 1
@@ -146,12 +148,13 @@ def register_live_edit_tools(app):
                 "replacements": replacements,
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 10. ppt_live_add_slide
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_add_slide(
         filename: Optional[str] = None,
         layout_index: int = 12,
@@ -172,9 +175,8 @@ def register_live_edit_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
 
             pos = position if position else pres.Slides.Count + 1
             if copy_layout_from_slide is not None and 1 <= copy_layout_from_slide <= pres.Slides.Count:
@@ -194,12 +196,13 @@ def register_live_edit_tools(app):
                 "total_slides": pres.Slides.Count,
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 11. ppt_live_delete_slide
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_delete_slide(
         slide_index: int,
         filename: Optional[str] = None,
@@ -213,9 +216,8 @@ def register_live_edit_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
 
             if slide_index < 1 or slide_index > pres.Slides.Count:
                 return json.dumps({"error": f"slide_index {slide_index} out of range (1-{pres.Slides.Count})"})
@@ -227,12 +229,13 @@ def register_live_edit_tools(app):
                 "remaining_slides": pres.Slides.Count,
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 12. ppt_live_set_notes
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_set_notes(
         slide_index: int,
         notes_text: str,
@@ -248,9 +251,8 @@ def register_live_edit_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
 
             if slide_index < 1 or slide_index > pres.Slides.Count:
                 return json.dumps({"error": f"slide_index {slide_index} out of range (1-{pres.Slides.Count})"})
@@ -279,12 +281,13 @@ def register_live_edit_tools(app):
                 "notes_set": True,
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 13. ppt_live_add_image
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_add_image(
         slide_index: int,
         image_path: str,
@@ -309,9 +312,8 @@ def register_live_edit_tools(app):
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
             import os
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
 
             if slide_index < 1 or slide_index > pres.Slides.Count:
                 return json.dumps({"error": f"slide_index {slide_index} out of range (1-{pres.Slides.Count})"})
@@ -337,12 +339,13 @@ def register_live_edit_tools(app):
                 "height": float(shape.Height),
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 14. ppt_live_add_comment
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_add_comment(
         slide_index: int,
         text: str,
@@ -366,9 +369,8 @@ def register_live_edit_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
 
             if slide_index < 1 or slide_index > pres.Slides.Count:
                 return json.dumps({"error": f"slide_index {slide_index} out of range (1-{pres.Slides.Count})"})
@@ -383,12 +385,13 @@ def register_live_edit_tools(app):
                 "text": text,
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 15. ppt_live_delete_comment
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_delete_comment(
         slide_index: int,
         comment_index: int,
@@ -404,9 +407,8 @@ def register_live_edit_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
 
             if slide_index < 1 or slide_index > pres.Slides.Count:
                 return json.dumps({"error": f"slide_index {slide_index} out of range (1-{pres.Slides.Count})"})
@@ -423,4 +425,4 @@ def register_live_edit_tools(app):
                 "remaining_comments": slide.Comments.Count,
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})

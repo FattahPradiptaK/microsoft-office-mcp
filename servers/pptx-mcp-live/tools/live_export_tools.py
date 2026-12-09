@@ -8,6 +8,8 @@ import sys
 import tempfile
 from typing import Optional
 
+from core import ppt_com
+
 
 def register_live_export_tools(app):
     """Register 3 export tools with the FastMCP app."""
@@ -16,6 +18,7 @@ def register_live_export_tools(app):
     # 23. ppt_live_export_pdf
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_export_pdf(
         filename: Optional[str] = None,
         output_path: Optional[str] = None,
@@ -30,9 +33,8 @@ def register_live_export_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
 
             if not output_path:
                 export_dir = os.path.join(tempfile.gettempdir(), "ppt_mcp_exports")
@@ -60,12 +62,13 @@ def register_live_export_tools(app):
                 "slide_count": pres.Slides.Count,
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 24. ppt_live_export_slide_image
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_export_slide_image(
         slide_index: int,
         filename: Optional[str] = None,
@@ -86,9 +89,8 @@ def register_live_export_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
 
             if slide_index < 1 or slide_index > pres.Slides.Count:
                 return json.dumps({"error": f"slide_index {slide_index} out of range (1-{pres.Slides.Count})"})
@@ -121,12 +123,13 @@ def register_live_export_tools(app):
                 "format": fmt,
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 25. ppt_live_export_shape_image
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_export_shape_image(
         slide_index: int,
         shape_index: int,
@@ -147,9 +150,8 @@ def register_live_export_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
 
             if slide_index < 1 or slide_index > pres.Slides.Count:
                 return json.dumps({"error": f"slide_index {slide_index} out of range (1-{pres.Slides.Count})"})
@@ -183,4 +185,4 @@ def register_live_export_tools(app):
                 "format": fmt,
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})

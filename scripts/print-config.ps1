@@ -3,7 +3,9 @@ param(
     [ValidateSet("stdio", "http")]
     [string]$Mode = "stdio",
     [string]$Author = $env:USERNAME,
-    [string]$Initials = ""
+    [string]$Initials = "",
+    [ValidateSet("full", "live")]
+    [string]$Profile = "full"
 )
 
 $ErrorActionPreference = "Stop"
@@ -11,7 +13,7 @@ $RepoRoot = Split-Path -Parent $PSScriptRoot
 . (Join-Path $PSScriptRoot "lib\Clients.ps1")
 
 if ([string]::IsNullOrWhiteSpace($Initials)) { $Initials = Get-AuthorInitials $Author }
-$defs = Get-ServerDefinitions $RepoRoot $Author $Initials
+$defs = Get-ServerDefinitions $RepoRoot $Author $Initials $Profile
 $catalog = Get-ClientCatalog
 
 if (-not $catalog.Contains($Client)) {

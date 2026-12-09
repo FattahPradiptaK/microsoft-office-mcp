@@ -7,7 +7,11 @@ COM object (Shape, TextBox, Table, Connector/Line, Chart) — never a flattened 
 """
 import json
 import sys
+import time
 from typing import Any, Dict, List, Optional
+
+from core import ppt_com
+from .live_format_tools import apply_shape_arrange, apply_shape_effects
 
 
 # MsoAutoShapeType mapping
@@ -704,13 +708,158 @@ def _create_table_on_slide(slide, spec: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _excel_col_letter(n: int) -> str:
+    """Convert 1-based column index to Excel column letters (e.g. 1 -> 'A', 27 -> 'AA')."""
+    letters = ""
+    while n > 0:
+        n, rem = divmod(n - 1, 26)
+        letters = chr(65 + rem) + letters
+    return letters
+
+
+def _copy_shapes_to_slide(
+    pres,
+    source_slide_index: int,
+    target_slide,
+    shape_names: Optional[List[str]] = None,
+    shape_indices: Optional[List[int]] = None,
+    attempts: int = 3,
+    delay: float = 0.05,
+) -> List[str]:
+    """Copy shapes from *source_slide_index* onto *target_slide*, retrying transient paste errors."""
+    if source_slide_index < 1 or source_slide_index > pres.Slides.Count:
+        raise ValueError(f"source_slide_index {source_slide_index} out of range (1-{pres.Slides.Count})")
+    src = pres.Slides(source_slide_index)
+
+    picked = []
+    if shape_names:
+        name_set = set(shape_names)
+        for i in range(1, src.Shapes.Count + 1):
+            if src.Shapes(i).Name in name_set:
+                picked.append(src.Shapes(i))
+    elif shape_indices:
+        for idx in shape_indices:
+            if 1 <= int(idx) <= src.Shapes.Count:
+                picked.append(src.Shapes(int(idx)))
+    else:
+        raise ValueError("Provide shape_names or shape_indices")
+
+    pasted_names: List[str] = []
+    for sh in picked:
+        orig_left, orig_top, orig_name = float(sh.Left), float(sh.Top), sh.Name
+        pasted_range = None
+        last_err = None
+        for attempt in range(attempts):
+            try:
+                sh.Copy()
+                pasted_range = target_slide.Shapes.Paste()
+                break
+            except Exception as err:
+                last_err = err
+                if attempt < attempts - 1:
+                    time.sleep(delay)
+        if pasted_range is None:
+            raise last_err
+        psh = pasted_range.Item(1)
+        psh.Left = orig_left
+        psh.Top = orig_top
+        try:
+            psh.Name = orig_name
+        except Exception:
+            pass
+        pasted_names.append(psh.Name)
+    return pasted_names
+
+
+def _create_chart_on_slide(slide, spec: Dict[str, Any]) -> Dict[str, Any]:
+    """Internal helper to add a native editable PowerPoint Chart with embedded Excel data."""
+    left = float(spec["left"])
+    top = float(spec["top"])
+    width = float(spec["width"])
+    height = float(spec["height"])
+    categories = spec.get("categories") or []
+    series = spec.get("series") or []
+    chart_type = str(spec.get("chart_type", "column"))
+    title = spec.get("title")
+    has_legend = bool(spec.get("has_legend", True))
+    show_data_labels = bool(spec.get("show_data_labels", True))
+    name = spec.get("name")
+
+    xl_type = CHART_TYPE_MAP.get(chart_type.lower(), 51)
+    sh = slide.Shapes.AddChart2(-1, xl_type, left, top, width, height)
+    if name:
+        sh.Name = str(name)
+
+    chart = sh.Chart
+    cd = chart.ChartData
+    cd.Activate()
+    wb = cd.Workbook
+    try:
+        try:
+            wb.Application.Visible = False
+        except Exception:
+            pass
+        ws = wb.Worksheets(1)
+        ws.Cells.Clear()
+
+        # Header row
+        ws.Cells(1, 1).Value = "Kategori"
+        for s_idx, s in enumerate(series, start=2):
+            ws.Cells(1, s_idx).Value = str(s.get("name", f"Series {s_idx - 1}"))
+
+        # Data rows
+        for r_idx, cat in enumerate(categories, start=2):
+            ws.Cells(r_idx, 1).Value = str(cat)
+            for s_idx, s in enumerate(series, start=2):
+                vals = s.get("values") or []
+                v = vals[r_idx - 2] if (r_idx - 2) < len(vals) else 0
+                ws.Cells(r_idx, s_idx).Value = v
+
+        last_row = len(categories) + 1
+        last_col = max(1, len(series) + 1)
+        col_letter = _excel_col_letter(last_col)
+        chart.SetSourceData(f"='{ws.Name}'!$A$1:${col_letter}${last_row}")
+    finally:
+        try:
+            wb.Close(True)
+        except Exception:
+            pass
+
+    if title:
+        chart.HasTitle = True
+        chart.ChartTitle.Text = str(title)
+    else:
+        chart.HasTitle = False
+
+    chart.HasLegend = has_legend
+
+    for idx, s in enumerate(series, start=1):
+        try:
+            ser = chart.SeriesCollection(idx)
+            if show_data_labels:
+                ser.HasDataLabels = True
+            if s.get("color"):
+                ser.Format.Fill.ForeColor.RGB = _hex_to_rgb_int(s["color"])
+        except Exception:
+            pass
+
+    return {
+        "shape_index": int(sh.ZOrderPosition),
+        "shape_name": sh.Name,
+        "chart_type": chart_type,
+        "series_count": len(series),
+        "categories_count": len(categories),
+    }
+
+
 def register_live_builder_tools(app):
-    """Register 12 native editable COM slide-building tools with FastMCP."""
+    """Register 13 native editable COM slide-building tools with FastMCP."""
 
     # ------------------------------------------------------------------
     # 1. ppt_live_get_shape_details
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_get_shape_details(
         slide_index: int,
         shape_index: Optional[int] = None,
@@ -730,9 +879,8 @@ def register_live_builder_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
             if slide_index < 1 or slide_index > pres.Slides.Count:
                 return json.dumps({"error": f"slide_index {slide_index} out of range (1-{pres.Slides.Count})"})
 
@@ -809,15 +957,16 @@ def register_live_builder_tools(app):
             return json.dumps({
                 "slide_index": slide_index,
                 "count": len(out),
-                "shapes": out if len(out) > 1 else out[0],
+                "shapes": out[0] if len(out) == 1 else out,
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 2. ppt_live_duplicate_slide
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_duplicate_slide(
         slide_index: int,
         target_position: Optional[int] = None,
@@ -835,9 +984,8 @@ def register_live_builder_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
             if slide_index < 1 or slide_index > pres.Slides.Count:
                 return json.dumps({"error": f"slide_index {slide_index} out of range (1-{pres.Slides.Count})"})
 
@@ -853,12 +1001,13 @@ def register_live_builder_tools(app):
                 "total_slides": int(pres.Slides.Count),
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 3. ppt_live_delete_shapes
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_delete_shapes(
         slide_index: int,
         shape_names: Optional[List[str]] = None,
@@ -879,9 +1028,8 @@ def register_live_builder_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
             if slide_index < 1 or slide_index > pres.Slides.Count:
                 return json.dumps({"error": f"slide_index {slide_index} out of range (1-{pres.Slides.Count})"})
 
@@ -917,12 +1065,13 @@ def register_live_builder_tools(app):
                 "remaining_shapes": int(slide.Shapes.Count),
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 4. ppt_live_copy_shapes
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_copy_shapes(
         source_slide_index: int,
         target_slide_index: int,
@@ -943,38 +1092,18 @@ def register_live_builder_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
-            src = pres.Slides(source_slide_index)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
+            if target_slide_index < 1 or target_slide_index > pres.Slides.Count:
+                return json.dumps({"error": f"target_slide_index {target_slide_index} out of range (1-{pres.Slides.Count})"})
             dst = pres.Slides(target_slide_index)
-
-            picked = []
-            if shape_names:
-                name_set = set(shape_names)
-                for i in range(1, src.Shapes.Count + 1):
-                    if src.Shapes(i).Name in name_set:
-                        picked.append(src.Shapes(i))
-            elif shape_indices:
-                for idx in shape_indices:
-                    if 1 <= int(idx) <= src.Shapes.Count:
-                        picked.append(src.Shapes(int(idx)))
-            else:
-                return json.dumps({"error": "Provide shape_names or shape_indices"})
-
-            pasted_names = []
-            for sh in picked:
-                orig_left, orig_top, orig_name = float(sh.Left), float(sh.Top), sh.Name
-                sh.Copy()
-                pasted_range = dst.Shapes.Paste()
-                psh = pasted_range.Item(1)
-                psh.Left = orig_left
-                psh.Top = orig_top
-                try:
-                    psh.Name = orig_name
-                except Exception:
-                    pass
-                pasted_names.append(psh.Name)
+            pasted_names = _copy_shapes_to_slide(
+                pres,
+                source_slide_index,
+                dst,
+                shape_names=shape_names,
+                shape_indices=shape_indices,
+            )
 
             return json.dumps({
                 "source_slide_index": source_slide_index,
@@ -983,12 +1112,13 @@ def register_live_builder_tools(app):
                 "copied_shapes": pasted_names,
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 5. ppt_live_add_shape
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_add_shape(
         slide_index: int,
         left: float,
@@ -1060,9 +1190,8 @@ def register_live_builder_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
             slide = pres.Slides(slide_index)
             res = _create_shape_on_slide(slide, {
                 "shape_type": shape_type,
@@ -1079,12 +1208,13 @@ def register_live_builder_tools(app):
             res["slide_index"] = slide_index
             return json.dumps(res, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 6. ppt_live_add_textbox
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_add_textbox(
         slide_index: int,
         left: float,
@@ -1142,9 +1272,8 @@ def register_live_builder_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
             slide = pres.Slides(slide_index)
             res = _create_textbox_on_slide(slide, {
                 "left": left, "top": top, "width": width, "height": height,
@@ -1160,12 +1289,13 @@ def register_live_builder_tools(app):
             res["slide_index"] = slide_index
             return json.dumps(res, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 7. ppt_live_add_line
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_add_line(
         slide_index: int,
         begin_x: float,
@@ -1203,9 +1333,8 @@ def register_live_builder_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
             slide = pres.Slides(slide_index)
             res = _create_line_on_slide(slide, {
                 "begin_x": begin_x, "begin_y": begin_y,
@@ -1217,12 +1346,13 @@ def register_live_builder_tools(app):
             res["slide_index"] = slide_index
             return json.dumps(res, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 8. ppt_live_add_table
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_add_table(
         slide_index: int,
         left: float,
@@ -1283,9 +1413,8 @@ def register_live_builder_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
             slide = pres.Slides(slide_index)
             res = _create_table_on_slide(slide, {
                 "left": left, "top": top, "width": width, "height": height,
@@ -1303,12 +1432,13 @@ def register_live_builder_tools(app):
             res["slide_index"] = slide_index
             return json.dumps(res, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 9. ppt_live_format_text
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_format_text(
         slide_index: int,
         shape_index: Optional[int] = None,
@@ -1359,9 +1489,8 @@ def register_live_builder_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
             slide = pres.Slides(slide_index)
             sh = _find_shape(slide, shape_index=shape_index, shape_name=shape_name)
 
@@ -1445,12 +1574,13 @@ def register_live_builder_tools(app):
                 "formatted": True,
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 10. ppt_live_move_resize_shape
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_move_resize_shape(
         slide_index: int,
         shape_index: Optional[int] = None,
@@ -1484,9 +1614,8 @@ def register_live_builder_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
             slide = pres.Slides(slide_index)
             sh = _find_shape(slide, shape_index=shape_index, shape_name=shape_name)
 
@@ -1517,12 +1646,13 @@ def register_live_builder_tools(app):
                 "height": float(sh.Height),
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 11. ppt_live_add_chart
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_add_chart(
         slide_index: int,
         left: float,
@@ -1559,81 +1689,34 @@ def register_live_builder_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
+            if slide_index < 1 or slide_index > pres.Slides.Count:
+                return json.dumps({"error": f"slide_index {slide_index} out of range (1-{pres.Slides.Count})"})
             slide = pres.Slides(slide_index)
-
-            xl_type = CHART_TYPE_MAP.get(chart_type.lower(), 51)
-            sh = slide.Shapes.AddChart2(-1, xl_type, float(left), float(top), float(width), float(height))
-            if name:
-                sh.Name = str(name)
-
-            chart = sh.Chart
-            cd = chart.ChartData
-            cd.Activate()
-            wb = cd.Workbook
-            try:
-                wb.Application.Visible = False
-            except Exception:
-                pass
-            ws = wb.Worksheets(1)
-            ws.Cells.Clear()
-
-            # Header row
-            ws.Cells(1, 1).Value = "Kategori"
-            for s_idx, s in enumerate(series, start=2):
-                ws.Cells(1, s_idx).Value = str(s.get("name", f"Series {s_idx - 1}"))
-
-            # Data rows
-            for r_idx, cat in enumerate(categories, start=2):
-                ws.Cells(r_idx, 1).Value = str(cat)
-                for s_idx, s in enumerate(series, start=2):
-                    vals = s.get("values") or []
-                    v = vals[r_idx - 2] if (r_idx - 2) < len(vals) else 0
-                    ws.Cells(r_idx, s_idx).Value = v
-
-            last_row = len(categories) + 1
-            last_col = len(series) + 1
-            col_letter = chr(ord("A") + last_col - 1)
-            chart.SetSourceData(f"='{ws.Name}'!$A$1:${col_letter}${last_row}")
-            try:
-                wb.Close(True)
-            except Exception:
-                pass
-
-            if title:
-                chart.HasTitle = True
-                chart.ChartTitle.Text = str(title)
-            else:
-                chart.HasTitle = False
-
-            chart.HasLegend = bool(has_legend)
-
-            for idx, s in enumerate(series, start=1):
-                try:
-                    ser = chart.SeriesCollection(idx)
-                    if show_data_labels:
-                        ser.HasDataLabels = True
-                    if s.get("color"):
-                        ser.Format.Fill.ForeColor.RGB = _hex_to_rgb_int(s["color"])
-                except Exception:
-                    pass
-
-            return json.dumps({
-                "slide_index": slide_index,
-                "shape_name": sh.Name,
+            res = _create_chart_on_slide(slide, {
+                "left": left,
+                "top": top,
+                "width": width,
+                "height": height,
+                "categories": categories,
+                "series": series,
                 "chart_type": chart_type,
-                "series_count": len(series),
-                "categories_count": len(categories),
-            }, ensure_ascii=False)
+                "title": title,
+                "has_legend": has_legend,
+                "show_data_labels": show_data_labels,
+                "name": name,
+            })
+            res["slide_index"] = slide_index
+            return json.dumps(res, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 12. ppt_live_batch_build
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_batch_build(
         slide_index: int,
         operations: List[Dict[str, Any]],
@@ -1650,7 +1733,10 @@ def register_live_builder_tools(app):
           - {"op": "add_textbox", "left": 40, "top": 110, "width": 180, "height": 40, "runs": [...], ...}
           - {"op": "add_line", "begin_x": 100, "begin_y": 200, "end_x": 140, "end_y": 200, "end_arrow": "triangle", ...}
           - {"op": "add_table", "left": 460, "top": 150, "width": 450, "height": 200, "data": [[...]], ...}
+          - {"op": "add_chart", "left": 460, "top": 150, "width": 450, "height": 260, "categories": [...], "series": [...], ...}
           - {"op": "format_text", "shape_name": "Judul", "text": "...", "font_size": 24, ...}
+          - {"op": "format_shape", "shape_name": "Card1", "fill": {...}, "line": {...}, "shadow": {...}, "glow": {...}, "reflection": {...}, "soft_edge": {...}, "three_d": {...}}
+          - {"op": "arrange", "operation": "group"|"align_*"|"distribute_*"|"bring_front"|"send_back", "shape_names": [...]}
           - {"op": "move_resize", "shape_name": "Judul", "left": 43, "top": 26, "width": 780, ...}
 
         Args:
@@ -1662,9 +1748,8 @@ def register_live_builder_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
             if slide_index < 1 or slide_index > pres.Slides.Count:
                 return json.dumps({"error": f"slide_index {slide_index} out of range (1-{pres.Slides.Count})"})
 
@@ -1691,6 +1776,10 @@ def register_live_builder_tools(app):
                         r = _create_table_on_slide(slide, spec)
                         results.append({"step": step_i, "op": op, **r})
 
+                    elif op == "add_chart":
+                        r = _create_chart_on_slide(slide, spec)
+                        results.append({"step": step_i, "op": op, **r})
+
                     elif op == "delete_shapes":
                         to_del = set()
                         if spec.get("keep_names") is not None:
@@ -1712,28 +1801,13 @@ def register_live_builder_tools(app):
                         results.append({"step": step_i, "op": op, "deleted_count": len(to_del)})
 
                     elif op == "copy_shapes":
-                        src = pres.Slides(int(spec["source_slide_index"]))
-                        picked = []
-                        if spec.get("shape_names"):
-                            nset = set(spec["shape_names"])
-                            for i in range(1, src.Shapes.Count + 1):
-                                if src.Shapes(i).Name in nset:
-                                    picked.append(src.Shapes(i))
-                        elif spec.get("shape_indices"):
-                            for idx in spec["shape_indices"]:
-                                if 1 <= int(idx) <= src.Shapes.Count:
-                                    picked.append(src.Shapes(int(idx)))
-                        copied = []
-                        for sh in picked:
-                            ol, ot, onm = float(sh.Left), float(sh.Top), sh.Name
-                            sh.Copy()
-                            psh = slide.Shapes.Paste().Item(1)
-                            psh.Left, psh.Top = ol, ot
-                            try:
-                                psh.Name = onm
-                            except Exception:
-                                pass
-                            copied.append(psh.Name)
+                        copied = _copy_shapes_to_slide(
+                            pres,
+                            int(spec["source_slide_index"]),
+                            slide,
+                            shape_names=spec.get("shape_names"),
+                            shape_indices=spec.get("shape_indices"),
+                        )
                         results.append({"step": step_i, "op": op, "copied_shapes": copied})
 
                     elif op == "format_text":
@@ -1758,6 +1832,38 @@ def register_live_builder_tools(app):
                         )
                         results.append({"step": step_i, "op": op, "shape_name": sh.Name})
 
+                    elif op == "format_shape":
+                        sh = _find_shape(slide, spec.get("shape_index"), spec.get("shape_name"))
+                        applied = apply_shape_effects(
+                            sh,
+                            shadow=spec.get("shadow"),
+                            glow=spec.get("glow"),
+                            reflection=spec.get("reflection"),
+                            soft_edge=spec.get("soft_edge"),
+                            fill=spec.get("fill"),
+                            line=spec.get("line"),
+                            three_d=spec.get("three_d"),
+                        )
+                        results.append({"step": step_i, "op": op, "shape_name": sh.Name, "effects_applied": applied})
+
+                    elif op == "arrange":
+                        arrange_op = spec.get("operation") or spec.get("arrange_op") or spec.get("action") or ""
+                        shape_indices = spec.get("shape_indices") or (
+                            [spec["shape_index"]] if spec.get("shape_index") is not None else None
+                        )
+                        shape_names = spec.get("shape_names") or (
+                            [spec["shape_name"]] if spec.get("shape_name") else None
+                        )
+                        r = apply_shape_arrange(
+                            slide,
+                            operation=arrange_op,
+                            shape_indices=shape_indices,
+                            shape_names=shape_names,
+                            relative_to_slide=spec.get("relative_to_slide", True),
+                            group_name=spec.get("name"),
+                        )
+                        results.append({"step": step_i, "op": op, **r})
+
                     elif op == "move_resize":
                         sh = _find_shape(slide, spec.get("shape_index"), spec.get("shape_name"))
                         if spec.get("left") is not None:
@@ -1778,7 +1884,7 @@ def register_live_builder_tools(app):
                         raise ValueError(f"Unknown batch op '{op}'")
 
                 except Exception as step_err:
-                    err_entry = {"step": step_i, "op": op, "error": str(step_err)}
+                    err_entry = {"step": step_i, "op": op, "error": ppt_com.describe_error(step_err)}
                     errors.append(err_entry)
                     if stop_on_error:
                         break
@@ -1792,4 +1898,61 @@ def register_live_builder_tools(app):
                 "results": results,
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
+
+    # ------------------------------------------------------------------
+    # 13. ppt_live_list_layouts
+    # ------------------------------------------------------------------
+    @app.tool()
+    @ppt_com.offload_com
+    async def ppt_live_list_layouts(filename: Optional[str] = None) -> str:
+        """[Windows only] List all CustomLayout indices and names in SlideMaster (and Designs if multiple).
+
+        Args:
+            filename: Presentation filename (basename). None = active presentation.
+        """
+        if sys.platform != "win32":
+            return json.dumps({"error": "Live tools are only available on Windows"})
+        try:
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
+
+            primary_cls = pres.SlideMaster.CustomLayouts
+            primary_layouts = [
+                {"index": li, "name": primary_cls(li).Name}
+                for li in range(1, primary_cls.Count + 1)
+            ]
+
+            designs = []
+            try:
+                design_count = int(pres.Designs.Count)
+            except Exception:
+                design_count = 0
+
+            if design_count > 1:
+                for di in range(1, design_count + 1):
+                    design = pres.Designs(di)
+                    cls = design.SlideMaster.CustomLayouts
+                    d_layouts = [
+                        {"index": li, "name": cls(li).Name}
+                        for li in range(1, cls.Count + 1)
+                    ]
+                    designs.append({
+                        "design_index": di,
+                        "design_name": design.Name,
+                        "layout_count": len(d_layouts),
+                        "layouts": d_layouts,
+                    })
+
+            payload: Dict[str, Any] = {
+                "presentation": pres.Name,
+                "layout_count": len(primary_layouts),
+                "layouts": primary_layouts,
+                "design_count": max(1, design_count),
+            }
+            if designs:
+                payload["designs"] = designs
+
+            return json.dumps(payload, ensure_ascii=False)
+        except Exception as e:
+            return json.dumps({"error": ppt_com.describe_error(e)})

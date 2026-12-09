@@ -6,6 +6,8 @@ import json
 import sys
 from typing import Optional
 
+from core import ppt_com
+
 
 def register_live_read_tools(app):
     """Register 7 read-only COM tools with the FastMCP app."""
@@ -14,6 +16,7 @@ def register_live_read_tools(app):
     # 1. ppt_live_get_info
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_get_info(filename: Optional[str] = None) -> str:
         """[Windows only] Get metadata for an open presentation: name, path, slide count, saved state, dimensions, built-in properties.
 
@@ -23,9 +26,8 @@ def register_live_read_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
 
             props = {}
             try:
@@ -50,12 +52,13 @@ def register_live_read_tools(app):
                 "properties": props,
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 2. ppt_live_get_text
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_get_text(filename: Optional[str] = None) -> str:
         """[Windows only] Extract all text and speaker notes from every slide.
 
@@ -65,9 +68,8 @@ def register_live_read_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
 
             slides = []
             for si in range(1, pres.Slides.Count + 1):
@@ -95,12 +97,13 @@ def register_live_read_tools(app):
             return json.dumps({"slide_count": pres.Slides.Count, "slides": slides},
                               ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 3. ppt_live_get_slide_info
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_get_slide_info(slide_index: int, filename: Optional[str] = None) -> str:
         """[Windows only] Get detailed shape information for a specific slide.
 
@@ -111,9 +114,8 @@ def register_live_read_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
 
             if slide_index < 1 or slide_index > pres.Slides.Count:
                 return json.dumps({"error": f"slide_index {slide_index} out of range (1-{pres.Slides.Count})"})
@@ -145,12 +147,13 @@ def register_live_read_tools(app):
                 "shapes": shapes,
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 4. ppt_live_find_text
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_find_text(
         search_text: str,
         filename: Optional[str] = None,
@@ -166,9 +169,8 @@ def register_live_read_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
 
             results = []
             for si in range(1, pres.Slides.Count + 1):
@@ -191,12 +193,13 @@ def register_live_read_tools(app):
             return json.dumps({"search_text": search_text, "match_count": len(results),
                                "results": results}, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 5. ppt_live_get_notes
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_get_notes(
         filename: Optional[str] = None,
         slide_index: Optional[int] = None,
@@ -210,9 +213,8 @@ def register_live_read_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
 
             def _get_notes(slide):
                 try:
@@ -235,12 +237,13 @@ def register_live_read_tools(app):
             return json.dumps({"slides_with_notes": len(notes), "notes": notes},
                               ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 6. ppt_live_list_comments
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_list_comments(filename: Optional[str] = None) -> str:
         """[Windows only] List all comments across all slides.
 
@@ -250,9 +253,8 @@ def register_live_read_tools(app):
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app, find_presentation
-            ppt = get_ppt_app()
-            pres = find_presentation(ppt, filename)
+            ppt = ppt_com.get_ppt_app()
+            pres = ppt_com.find_presentation(ppt, filename)
 
             comments = []
             for si in range(1, pres.Slides.Count + 1):
@@ -274,19 +276,19 @@ def register_live_read_tools(app):
             return json.dumps({"comment_count": len(comments), "comments": comments},
                               ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
 
     # ------------------------------------------------------------------
     # 7. ppt_live_list_open
     # ------------------------------------------------------------------
     @app.tool()
+    @ppt_com.offload_com
     async def ppt_live_list_open() -> str:
         """[Windows only] List all presentations currently open in PowerPoint."""
         if sys.platform != "win32":
             return json.dumps({"error": "Live tools are only available on Windows"})
         try:
-            from core.ppt_com import get_ppt_app
-            ppt = get_ppt_app()
+            ppt = ppt_com.get_ppt_app()
 
             presos = []
             for i in range(1, ppt.Presentations.Count + 1):
@@ -311,4 +313,4 @@ def register_live_read_tools(app):
                 "presentations": presos,
             }, ensure_ascii=False)
         except Exception as e:
-            return json.dumps({"error": str(e)})
+            return json.dumps({"error": ppt_com.describe_error(e)})
